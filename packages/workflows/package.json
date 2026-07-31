@@ -1,0 +1,19 @@
+{
+  "name": "@larpius/workflows",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/workflows.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "lint": "tsc --noEmit",
+    "test": "node --test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@temporalio/workflow": "1.21.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

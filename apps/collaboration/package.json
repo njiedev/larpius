@@ -1,0 +1,16 @@
+{
+  "name": "@larpius/collaboration",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node -e \"console.log('y-websocket server is provided by @y/websocket-server')\"",
+    "dev": "HOST=0.0.0.0 PORT=4444 y-websocket-server",
+    "lint": "node -e \"process.exit(0)\"",
+    "test": "node --test",
+    "typecheck": "node -e \"process.exit(0)\""
+  },
+  "dependencies": {
+    "@y/websocket-server": "0.1.5",
+    "yjs": "13.6.31"
+  }
+}

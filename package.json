@@ -1,0 +1,21 @@
+{
+  "name": "larpius",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "pnpm@11.9.0",
+  "scripts": {
+    "build": "turbo build",
+    "dev": "turbo dev",
+    "dev:services": "docker compose up -d",
+    "dev:services:down": "docker compose down",
+    "format": "prettier --write .",
+    "lint": "turbo lint",
+    "test": "turbo test",
+    "typecheck": "turbo typecheck"
+  },
+  "devDependencies": {
+    "prettier": "^3.4.2",
+    "turbo": "2.10.7",
+    "typescript": "^5.9.3"
+  }
+}
