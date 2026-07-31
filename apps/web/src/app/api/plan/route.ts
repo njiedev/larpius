@@ -17,14 +17,14 @@ const PLAN_SCHEMA = {
   },
 };
 
-function outputText(response: unknown) {
-  if (!response || typeof response !== "object" || !("output" in response) || !Array.isArray(response.output)) return undefined;
-  for (const item of response.output) if (item && typeof item === "object" && "content" in item && Array.isArray(item.content)) for (const content of item.content) if (content && typeof content === "object" && "type" in content && content.type === "output_text" && "text" in content && typeof content.text === "string") return content.text;
+function toolInput(response: unknown) {
+  if (!response || typeof response !== "object" || !("content" in response) || !Array.isArray(response.content)) return undefined;
+  for (const content of response.content) if (content && typeof content === "object" && "type" in content && content.type === "tool_use" && "name" in content && content.name === "create_workflow_plan" && "input" in content) return content.input;
 }
 
 export async function POST(request: Request) {
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) return NextResponse.json({ error: "OPENAI_API_KEY is not configured." }, { status: 503 });
+  const apiKey = process.env.ANTHROPIC_API_KEY;
+  if (!apiKey) return NextResponse.json({ error: "ANTHROPIC_API_KEY is not configured." }, { status: 503 });
   let body: WorkflowPlanRequest;
   try { body = await request.json() as WorkflowPlanRequest; } catch { return NextResponse.json({ error: "Request body must be JSON." }, { status: 400 }); }
   if (typeof body.prompt !== "string" || !body.prompt.trim() || body.prompt.length > 4000) return NextResponse.json({ error: "Prompt must contain between 1 and 4000 characters." }, { status: 400 });
@@ -32,16 +32,18 @@ export async function POST(request: Request) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 30_000);
   try {
-    const response = await fetch("https://api.openai.com/v1/responses", { method: "POST", signal: controller.signal, headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" }, body: JSON.stringify({
-      model: process.env.OPENAI_PLANNER_MODEL ?? "gpt-5.6-sol",
-      instructions: `You plan concise creative workflows. Return review-ready, unexecuted objects and only useful acyclic connections. Do not claim outputs are generated. ${PORTS}`,
-      input: `Creative request:\n${body.prompt.trim()}\n\nAttachment: ${body.attachment ? `${body.attachment.name} (${body.attachment.mediaType}) is available as visual reference and will be attached by the application.` : "none"}`,
-      text: { format: { type: "json_schema", name: "creative_workflow_plan", strict: true, schema: PLAN_SCHEMA } },
+    const response = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: controller.signal, headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "Content-Type": "application/json" }, body: JSON.stringify({
+      model: process.env.ANTHROPIC_PLANNER_MODEL ?? "claude-sonnet-4-20250514",
+      max_tokens: 4096,
+      system: `You plan concise creative workflows. Return review-ready, unexecuted objects and only useful acyclic connections. Do not claim outputs are generated. ${PORTS}`,
+      messages: [{ role: "user", content: `Creative request:\n${body.prompt.trim()}\n\nAttachment: ${body.attachment ? `${body.attachment.name} (${body.attachment.mediaType}) is available as visual reference and will be attached by the application.` : "none"}` }],
+      tools: [{ name: "create_workflow_plan", description: "Return the complete typed creative workflow plan.", input_schema: PLAN_SCHEMA }],
+      tool_choice: { type: "tool", name: "create_workflow_plan" },
     }) });
     if (!response.ok) return NextResponse.json({ error: `Planning provider failed (${response.status}).` }, { status: 502 });
-    const text = outputText(await response.json());
-    if (!text) return NextResponse.json({ error: "Planning provider returned no structured plan." }, { status: 502 });
-    return NextResponse.json(parseWorkflowPlan(JSON.parse(text)));
+    const input = toolInput(await response.json());
+    if (!input) return NextResponse.json({ error: "Planning provider returned no structured plan." }, { status: 502 });
+    return NextResponse.json(parseWorkflowPlan(input));
   } catch (error) {
     const message = error instanceof Error && error.name === "AbortError" ? "Planning timed out." : error instanceof Error ? error.message : "Planning failed.";
     return NextResponse.json({ error: message }, { status: 502 });
