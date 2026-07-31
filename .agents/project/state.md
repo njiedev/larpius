@@ -15,12 +15,13 @@ Last verified: 2026-07-31
 - The Yjs WebSocket server listens on port 4444.
 - The generated Next.js application runs on port 3000.
 - The web application presents a full-screen React Flow creative canvas with Excalidraw-style neutral chrome, white floating islands, violet interaction states, and responsive desktop/mobile toolbars.
-- File, text, image, and group nodes can be selected, dragged, created from a toolbar, deleted, and connected through typed handles.
-- The canvas includes pan, zoom, fit-view, minimap, responsive controls, a seeded advertising workflow, and cycle/duplicate/type connection validation.
+- Text and image objects can be selected, dragged, created from a toolbar, deleted, and connected through typed handles.
+- The canvas includes pan, zoom, fit-view, minimap, responsive controls, agent-planned workflow construction, and cycle/duplicate/type connection validation.
 - Connection validation has four focused unit tests covering accepted connections, duplicate edges, incompatible handles, and cycles.
 - The development runtime no longer calls a React Flow hook outside its provider, and the local-network development origin is configured.
-- The canvas starts empty. Its toolbar creates creative-brief assets, image assets, text-generation steps, and image-generation steps so the complete workflow can be assembled manually.
-- The selected-node inspector supports creative-brief editing, product-image upload, model and prompt editing, resolved-context inspection, deterministic local execution, immutable versions, and active-version selection.
+- The application starts with a Larpius-branded chat. Submitting a request creates visible agent-plan notes and connected, unexecuted text and image objects while retaining a compact chat panel.
+- Text and image cards use one creative-object layout with output preview, inline editable prompt, model, connected-input count, Generate action, and version-backed output.
+- The toolbar can add additional text or image objects manually.
 - Pure context resolution propagates the active upstream version and has focused unit coverage; the deterministic fake generator produces stable content across reruns while preserving distinct version IDs.
 - Type-check, lint, and test commands pass. The last full build passed before the current dev-server session.
 
@@ -35,7 +36,6 @@ Last verified: 2026-07-31
 - Yjs is running, but the web application does not connect to it yet.
 - No model provider or semantic asset search is configured.
 - Canvas state exists only in browser memory and is lost on refresh.
-- The current generic input handle allows seeded edges that interactive duplicate-target validation would reject; named inputs must replace that contradictory model.
 - Running `pnpm build` while `pnpm dev` is active can corrupt or race the shared `apps/web/.next` output and trigger Turbopack panics and repeated browser refreshes.
 
 ## Next checkpoint

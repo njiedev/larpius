@@ -20,7 +20,7 @@ export function BaseNode({ data, selected, children }: NodeProps<CreativeNode> &
       <header className="sketch-node__header">
         <span className="sketch-node__icon" aria-hidden>{icons[data.nodeType]}</span>
         <div>
-          <span className="sketch-node__kind">{data.role === "generation" ? `${data.generationKind} generation` : `${data.nodeType} asset`}</span>
+          <span className="sketch-node__kind">{data.generationKind} object</span>
           <h2>{data.title}</h2>
         </div>
         {data.status && <span className={`status-dot status-dot--${data.status}`} title={data.status} />}

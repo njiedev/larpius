@@ -12,7 +12,7 @@ The intended outcome is a convincing live demonstration to the Melius CEO and ev
 
 A user provides a product image and creative brief, then asks an agent to produce an advertising image.
 
-The agent exposes a text-analysis step and an image-generation step, including the selected model and editable prompt, and connects the supplied assets through named inputs. The user can inspect resolved context, edit or disconnect an input, rerun one node, preserve earlier outputs as immutable versions, and propagate the selected result downstream.
+The experience begins as a chat. After the user submits a request, the agent exposes its plan and creates unexecuted text and image objects on the canvas. Each creative object combines its generated preview, selected model, editable prompt, typed inputs, Generate action, and immutable output versions; uploaded or authored content is an initial version of the same object rather than a separate asset-node category.
 
 ## Project shape
 

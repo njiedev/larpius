@@ -30,6 +30,15 @@ Record only choices with meaningful consequences. Routine implementation choices
 
 ## Implemented decisions
 
+### 2026-07-31 — Unify assets and generators as creative objects
+
+- Context: Direct product observation showed that Melius presents media as objects that both display an output and expose a generator, rather than separating passive asset cards from generation cards.
+- Choice: Model each supported modality as one creative object with typed inputs, an output preview, model, editable prompt, Generate action, and immutable versions. Uploaded or authored content becomes an initial version of that object. Start the primary flow in chat, then let the agent create unexecuted objects for the user to review and run.
+- Why: The user explicitly corrected the earlier asset-versus-generation interpretation and requested the chat-first, agent-planned interaction.
+- Alternatives considered: Preserve separate asset and generation node categories with an inspector-driven workflow.
+- Consequences: React Flow node types represent media modality, not whether a card is passive or executable. The manual toolbar remains supporting functionality; the primary experience is chat to visible plan to user-triggered generation.
+- Evidence: User direction and implemented web interaction
+
 ### 2026-07-31 — Narrow the first workflow around visible agent execution
 
 - Context: The original three-concept collaborative demonstration included substantial canvas, collaboration, retrieval, trace, and evaluation work before proving the central product interaction.
