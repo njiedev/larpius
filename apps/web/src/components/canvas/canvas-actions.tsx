@@ -7,6 +7,7 @@ type CanvasActions = {
   updateNode: (nodeId: string, patch: Partial<CanvasNodeData>) => void;
   runNode: (nodeId: string) => void;
   runGroup: (groupId: string) => Promise<void>;
+  cancelGroup: (groupId: string) => Promise<void>;
 };
 
 export const CanvasActionsContext = createContext<CanvasActions | undefined>(undefined);

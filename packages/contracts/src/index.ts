@@ -5,7 +5,7 @@ export type CanvasNodeType = (typeof CANVAS_NODE_TYPES)[number];
 export const CANVAS_DATA_TYPES = ['file', 'text', 'image', 'video', 'audio'] as const;
 export type CanvasDataType = (typeof CANVAS_DATA_TYPES)[number];
 
-export type CanvasNodeStatus = 'idle' | 'queued' | 'running' | 'finished' | 'failed';
+export type CanvasNodeStatus = 'idle' | 'queued' | 'running' | 'finished' | 'failed' | 'cancelled';
 
 export type CanvasNodeRole = 'asset' | 'generation' | 'group';
 export type GenerationKind = 'text' | 'image' | 'video' | 'audio';
@@ -79,4 +79,52 @@ export type WorkflowPlan = {
 export type WorkflowPlanRequest = {
   prompt: string;
   attachment?: { name: string; mediaType: string };
+};
+
+export type WorkflowRunInput = {
+  inputName: string;
+  sourceNodeId: string;
+  sourceTitle: string;
+  dataType: CanvasDataType;
+  value: string;
+  versionId?: string;
+};
+
+export type WorkflowRunNode = {
+  id: string;
+  title: string;
+  kind: GenerationKind;
+  prompt: string;
+  runnable: boolean;
+  initialOutputs?: Partial<Record<CanvasDataType, string>>;
+};
+
+export type WorkflowRunEdge = {
+  sourceNodeId: string;
+  sourceHandle: string;
+  targetNodeId: string;
+  targetHandle: string;
+  dataType: CanvasDataType;
+};
+
+export type WorkflowRunRequest = {
+  groupId: string;
+  nodes: WorkflowRunNode[];
+  edges: WorkflowRunEdge[];
+};
+
+export type WorkflowRunNodeState = {
+  status: CanvasNodeStatus;
+  version?: CanvasNodeVersion;
+  error?: string;
+};
+
+export type WorkflowRunSnapshot = {
+  status: RunStatus;
+  nodes: Record<string, WorkflowRunNodeState>;
+  error?: string;
+};
+
+export type WorkflowRunStarted = {
+  runId: string;
 };

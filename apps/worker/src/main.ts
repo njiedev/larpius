@@ -1,5 +1,6 @@
 import { NativeConnection, Worker } from '@temporalio/worker';
 import { fileURLToPath } from 'node:url';
+import * as activities from './activities.js';
 
 const address = process.env.TEMPORAL_ADDRESS ?? 'localhost:7233';
 const namespace = process.env.TEMPORAL_NAMESPACE ?? 'default';
@@ -11,6 +12,7 @@ async function run(): Promise<void> {
     connection,
     namespace,
     taskQueue,
+    activities,
     workflowsPath: fileURLToPath(
       new URL('../../../packages/workflows/src/workflows.ts', import.meta.url),
     ),
