@@ -1,10 +1,8 @@
-export type CanvasAddKind = "text-asset" | "image-asset" | "text-generation" | "image-generation";
+export type CanvasAddKind = "text" | "image";
 
 const tools: Array<{ kind: CanvasAddKind; icon: string; label: string }> = [
-  { kind: "text-asset", icon: "T", label: "Brief" },
-  { kind: "image-asset", icon: "◇", label: "Image asset" },
-  { kind: "text-generation", icon: "✦", label: "Text generation" },
-  { kind: "image-generation", icon: "✦", label: "Image generation" },
+  { kind: "text", icon: "T", label: "Text" },
+  { kind: "image", icon: "◇", label: "Image" },
 ];
 
 export function CanvasToolbar({ onAdd }: { onAdd: (kind: CanvasAddKind) => void }) {

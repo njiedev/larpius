@@ -1,10 +1,13 @@
 import Image from "next/image";
 import type { NodeProps } from "@xyflow/react";
 import type { CreativeNode } from "@/features/canvas/canvas-types";
-import { BaseNode, NodeCopy } from "./base-node";
+import { useCanvasActions } from "../canvas-actions";
+import { BaseNode } from "./base-node";
 
 export function ImageNode(props: NodeProps<CreativeNode>) {
+  const actions = useCanvasActions();
   const active = props.data.versions?.find((version) => version.id === props.data.activeVersionId);
   const preview = active?.previewUrl ?? props.data.previewUrl;
-  return <BaseNode {...props}>{preview ? <Image className="image-preview image-preview--asset" src={preview} alt="" width={640} height={420} unoptimized /> : <div className="image-preview" aria-hidden><span>✦</span><i /><i /><i /></div>}<NodeCopy data={props.data} />{props.data.role === "generation" && <small className="node-meta">{props.data.model} · {props.data.versions?.length ?? 0} versions</small>}</BaseNode>;
+  const inputs = actions?.inputsFor(props.id) ?? [];
+  return <BaseNode {...props}><div className="object-preview object-preview--image">{preview ? <Image src={preview} alt="Generated output" width={640} height={420} unoptimized /> : <><span>OUTPUT</span><p>Run this object to generate an image.</p></>}</div><label className="object-field">Prompt<textarea className="nodrag" value={props.data.prompt ?? ""} onChange={(event) => actions?.updateNode(props.id, { prompt: event.target.value })} /></label><div className="object-context"><span>{inputs.length} connected input{inputs.length === 1 ? "" : "s"}</span><small>{props.data.model}</small></div><button className="object-generate nodrag" onClick={() => actions?.runNode(props.id)}>Generate image</button></BaseNode>;
 }
