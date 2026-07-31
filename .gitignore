@@ -10,3 +10,4 @@ coverage/
 
 # Local generated media and database files
 .local/
+**/.local/
