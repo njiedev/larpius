@@ -1,8 +1,8 @@
 "use client";
 
 import type { CanvasNodeType } from "@larpius/contracts";
-import { addEdge, Background, BackgroundVariant, Controls, MarkerType, MiniMap, ReactFlow, ReactFlowProvider, useEdgesState, useNodesState, useUpdateNodeInternals, type Connection, type NodeTypes } from "@xyflow/react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { addEdge, Background, BackgroundVariant, Controls, MarkerType, MiniMap, ReactFlow, ReactFlowProvider, useEdgesState, useNodesState, type Connection, type NodeTypes } from "@xyflow/react";
+import { useCallback, useMemo, useState } from "react";
 import { NODE_OUTPUT_TYPES } from "@/features/canvas/canvas-constants";
 import { isConnectionValid } from "@/features/canvas/connection-rules";
 import { INITIAL_EDGES, INITIAL_NODES } from "@/features/canvas/seed-canvas";
@@ -24,13 +24,6 @@ function CanvasWorkspace() {
   const [nodes, setNodes, onNodesChange] = useNodesState<CreativeNode>(INITIAL_NODES);
   const [edges, setEdges, onEdgesChange] = useEdgesState<CreativeEdge>(INITIAL_EDGES);
   const [message, setMessage] = useState("Drag a connection between compatible handles");
-  const updateNodeInternals = useUpdateNodeInternals();
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => updateNodeInternals(INITIAL_NODES.map((node) => node.id)));
-    return () => cancelAnimationFrame(frame);
-  }, [updateNodeInternals]);
-
   const validate = useCallback((connection: Connection | CreativeEdge) => isConnectionValid(connection, nodes, edges), [nodes, edges]);
   const onConnect = useCallback((connection: Connection) => {
     if (!isConnectionValid(connection, nodes, edges)) { setMessage("That connection would be incompatible, duplicated, or cyclic"); return; }
