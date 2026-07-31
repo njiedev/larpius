@@ -41,6 +41,7 @@ export function CanvasChat({ compact = false, notes = [], onSubmit }: Props) {
   return <section className={`canvas-chat ${compact ? "canvas-chat--compact" : ""}`}>
     <Image className="canvas-chat__logo" src={logo} alt="Larpius" priority={!compact} />
     {!compact && <><h1>What do you want to make?</h1><p>Describe the creative outcome. Larpius will plan the steps, then let you generate each one.</p></>}
+    {!!pending && <p className="canvas-chat__thinking" role="status" aria-label="Larpius is planning">larping</p>}
     {!!notes.length && <div className="agent-notes"><span>AGENT PLAN</span>{notes.map((note, index) => <p key={`${index}-${note}`}>{note}</p>)}</div>}
     {!!error && <p className="canvas-chat__error" role="alert">{error}</p>}
     <form onSubmit={submit}>
