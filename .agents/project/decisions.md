@@ -1,0 +1,120 @@
+# Decisions
+
+Record only choices with meaningful consequences. Routine implementation choices do not belong here.
+
+## Active decision points
+
+### CRDT state ownership
+
+- Context: Yjs is selected for collaboration, but the project must define how its canvas document relates to durable PostgreSQL records.
+- Agent recommendation: Let Yjs own collaboratively editable canvas fields and PostgreSQL own runs, versions, assets, and model outputs; persist Yjs updates or snapshots without dual-writing individual canvas fields.
+- Credible alternatives: Make PostgreSQL canonical for node content and use Yjs only as an editing transport.
+- Material tradeoff: Letting Yjs own the editable document avoids conflicting writes but requires an explicit snapshot/update persistence strategy.
+- Owner/status: Undecided
+
+### First model providers
+
+- Context: The first convincing version requires one real text model and one real image model.
+- Agent recommendation: Keep the domain interface provider-neutral and choose providers based on credentials already available to the user.
+- Credible alternatives: OpenAI for both, or separate text and image providers.
+- Material tradeoff: One provider reduces integration work; multiple providers better demonstrate normalization.
+- Owner/status: Undecided
+
+### Semantic asset retrieval timing
+
+- Context: The target stack names Turbopuffer, while semantic retrieval adds infrastructure to the first vertical slice.
+- Agent recommendation: Design the asset-search interface from the start, but add Turbopuffer after node generation and collaboration work end to end.
+- Credible alternatives: Include Turbopuffer in the initial scaffold.
+- Material tradeoff: Deferral gets the central workflow visible sooner, but temporarily leaves one named backend technology unproven.
+- Owner/status: Undecided
+
+### Media storage
+
+- Context: Uploaded and generated media require storage during the local demo.
+- Agent recommendation: Start with a repository-ignored local media directory behind a storage interface, then add object storage only if it improves the demo.
+- Credible alternatives: Run MinIO locally or use a managed object store.
+- Material tradeoff: Local files are fastest and most reliable for one machine but do not demonstrate object-storage integration.
+- Owner/status: Undecided
+
+## Implemented decisions
+
+### 2026-07-31 — Hand-drawn visual direction
+
+- Context: The project needed a visual identity distinct from Melius.
+- Choice: Use an Excalidraw-inspired paper, handwriting, and doodle aesthetic for the infinite canvas.
+- Why: The user wants the hackathon character to be visible and intentionally opposite to Melius's polished visual language.
+- Alternatives considered: A dark, polished creative-tool interface closer to Melius.
+- Consequences: Nodes, edges, selection, loading states, and agent presence should use a controlled hand-drawn design language without compromising interaction reliability.
+- Evidence: User direction
+
+### 2026-07-31 — Workspace structure
+
+- Context: The system requires several separately running TypeScript processes with shared contracts.
+- Choice: Use a pnpm workspace with Turborepo, separate `web`, `api`, `worker`, and `collaboration` applications, plus shared packages.
+- Why: The user authorized starting the scaffold using the recommended defaults.
+- Alternatives considered: Nx or separate repositories.
+- Consequences: One install and root command coordinate all application processes.
+- Evidence: `package.json`, `pnpm-workspace.yaml`, and `turbo.json`
+
+### 2026-07-31 — Yjs collaboration
+
+- Context: The demo must show direct CRDT understanding.
+- Choice: Use Yjs with a local WebSocket synchronization server.
+- Why: It exposes the collaboration mechanics rather than hiding them behind a managed service.
+- Alternatives considered: Automerge or a managed collaboration platform.
+- Consequences: The project owns Yjs document modeling, presence, synchronization, and persistence decisions.
+- Evidence: `apps/collaboration/package.json`
+
+### 2026-07-31 — Dockerized local infrastructure
+
+- Context: PostgreSQL and Temporal must run reproducibly on one development machine.
+- Choice: Run PostgreSQL, Temporal, and Temporal UI through Docker Compose while running TypeScript application processes on the host.
+- Why: These are third-party infrastructure services, and containers make their versions and startup repeatable.
+- Alternatives considered: Install all services directly on the host or containerize every application process.
+- Consequences: The demo has multiple localhost ports but one documented startup flow.
+- Evidence: `docker-compose.yml` and `README.md`
+
+### 2026-07-31 — Project purpose
+
+- Context: The repository needed a durable definition of success.
+- Choice: Build a portfolio project demonstrating understanding of Melius's technology stack and business logic.
+- Why: The user intends the project to provide evidence of readiness for the Melius internship.
+- Alternatives considered: A general learning prototype.
+- Consequences: Architectural and product decisions should emphasize demonstrable relevance to Melius.
+- Evidence: User direction and `INTERNSHIP_BRIEF.md`
+
+### 2026-07-31 — First convincing workflow
+
+- Context: The project needed one complete interaction around which to constrain scope.
+- Choice: A user supplies a product image and brand guide, and an agent constructs and runs three advertising concepts.
+- Why: The user approved this demonstration.
+- Alternatives considered: Unknown.
+- Consequences: Initial node types, agent tools, orchestration, traces, and evaluations should support this workflow.
+- Evidence: User direction
+
+### 2026-07-31 — Use the target stack directly
+
+- Context: A simpler prototype stack could reduce early setup time.
+- Choice: Begin with Melius's named stack rather than planning temporary substitutes.
+- Why: The user wants the project to demonstrate understanding of that specific stack and wants to move quickly.
+- Alternatives considered: Add Temporal and CRDT collaboration after building with simpler substitutes.
+- Consequences: Early scaffolding must account for Next.js, NestJS, MikroORM, PostgreSQL, Temporal, and CRDT state boundaries.
+- Evidence: User direction
+
+### 2026-07-31 — Exclude complete product duplication
+
+- Context: Melius includes many product surfaces beyond the core canvas workflow.
+- Choice: Build a focused vertical slice under original branding.
+- Why: The project is intended to demonstrate understanding, not reproduce every Melius feature.
+- Alternatives considered: Full visual and feature clone.
+- Consequences: Timeline editing, billing, desktop, Slack, large provider coverage, and enterprise features are deferred.
+- Evidence: `ARCHITECTURE_ASSESSMENT.md` and user conversation
+
+### 2026-07-31 — Optimize for a CEO demo
+
+- Context: The expected presentation format was clarified after the initial project draft.
+- Choice: Build a hackathon-style local prototype rather than a deployment-ready product.
+- Why: The user's goal is to demonstrate the system directly to the Melius CEO.
+- Alternatives considered: A maintained, publicly deployed portfolio application.
+- Consequences: Demo reliability, visible product behavior, and target-stack coverage take priority over production authentication, scalability, deployment, and infrastructure hardening.
+- Evidence: User direction
