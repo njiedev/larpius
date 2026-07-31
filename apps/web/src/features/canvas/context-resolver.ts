@@ -15,11 +15,12 @@ function activeVersion(node: CreativeNode): CanvasNodeVersion | undefined {
   return node.data.versions?.find((version) => version.id === node.data.activeVersionId);
 }
 
-export function resolveNodeOutput(node: CreativeNode) {
+export function resolveNodeOutput(node: CreativeNode, sourceHandle?: string | null) {
   const version = activeVersion(node);
+  const dataType = getNodeOutputType(node.data, sourceHandle);
   return {
-    dataType: getNodeOutputType(node.data),
-    value: version?.text ?? version?.previewUrl ?? node.data.text ?? node.data.previewUrl ?? "",
+    dataType,
+    value: (dataType ? version?.outputs?.[dataType] : undefined) ?? version?.text ?? version?.previewUrl ?? node.data.text ?? node.data.previewUrl ?? "",
     versionId: version?.id,
   };
 }
@@ -32,7 +33,7 @@ export function resolveNodeInputs(targetNodeId: string, nodes: CreativeNode[], e
     .flatMap((edge) => {
       const source = byId.get(edge.source);
       if (!source || !edge.targetHandle) return [];
-      const output = resolveNodeOutput(source);
+      const output = resolveNodeOutput(source, edge.sourceHandle);
       if (!output.dataType) return [];
       return [{ inputName: edge.targetHandle, sourceNodeId: source.id, sourceTitle: source.data.title, dataType: output.dataType, value: output.value, versionId: output.versionId }];
     });
