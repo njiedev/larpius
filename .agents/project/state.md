@@ -14,7 +14,7 @@ Last verified: 2026-07-31
 - The Temporal worker connects to the local server and polls the `larpius` task queue.
 - The Yjs WebSocket server listens on port 4444.
 - The generated Next.js application runs on port 3000.
-- The web application presents a full-screen React Flow creative canvas with a paper-and-doodles visual system.
+- The web application presents a full-screen React Flow creative canvas with Excalidraw-style neutral chrome, white floating islands, violet interaction states, and responsive desktop/mobile toolbars.
 - File, text, image, and group nodes can be selected, dragged, created from a toolbar, deleted, and connected through typed handles.
 - The canvas includes pan, zoom, fit-view, minimap, responsive controls, a seeded advertising workflow, and cycle/duplicate/type connection validation.
 - Build, type-check, lint, and test commands pass.

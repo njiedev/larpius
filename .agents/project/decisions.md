@@ -48,14 +48,14 @@ Record only choices with meaningful consequences. Routine implementation choices
 - Consequences: React Flow types remain frontend-only; shared contracts describe product data independently of the rendering library.
 - Evidence: `apps/web/src/components/canvas/creative-canvas.tsx`
 
-### 2026-07-31 — Hand-drawn visual direction
+### 2026-07-31 — Excalidraw-inspired visual direction
 
 - Context: The project needed a visual identity distinct from Melius.
-- Choice: Use an Excalidraw-inspired paper, handwriting, and doodle aesthetic for the infinite canvas.
-- Why: The user wants the hackathon character to be visible and intentionally opposite to Melius's polished visual language.
+- Choice: Closely follow Excalidraw's clean application chrome: neutral canvas, white floating islands, compact Assistant typography, violet interaction states, consistent eight-pixel radii, and restrained layered shadows. Reserve hand-drawn character for canvas content rather than global controls.
+- Why: After reviewing the initial rustic interpretation, the user requested that the interface match Excalidraw much more closely with only Larpius-specific product differences.
 - Alternatives considered: A dark, polished creative-tool interface closer to Melius.
-- Consequences: Nodes, edges, selection, loading states, and agent presence should use a controlled hand-drawn design language without compromising interaction reliability.
-- Evidence: User direction
+- Consequences: Workflow nodes and Larpius branding remain distinct, while navigation, toolbars, selection, responsive behavior, spacing, and surface styling use the audited Excalidraw design system.
+- Evidence: User direction and direct visual audit of Excalidraw
 
 ### 2026-07-31 — Workspace structure
 
