@@ -1,14 +1,19 @@
 import type { NodeProps } from "@xyflow/react";
 import type { CreativeNode } from "@/features/canvas/canvas-types";
+import { useCanvasActions } from "../canvas-actions";
 
-export function GroupNode({ data, selected }: NodeProps<CreativeNode>) {
+const statusLabel = { idle: "ready", queued: "queued", running: "running", finished: "finished", failed: "failed" } as const;
+
+export function GroupNode({ id, data, selected }: NodeProps<CreativeNode>) {
+  const actions = useCanvasActions();
+  const running = data.status === "queued" || data.status === "running";
   return <section className={`sketch-group ${selected ? "is-selected" : ""}`}>
     <div className="sketch-group__toolbar nodrag">
-      <button type="button" aria-label="Run workflow (available next chunk)" title="Group execution is the next chunk" disabled>▷</button>
+      <button type="button" aria-label="Run workflow" title="Run whole workflow" onClick={() => void actions?.runGroup(id)} disabled={running}>{running ? "…" : "▶"}</button>
     </div>
     <header>
       <h2>{data.title}</h2>
-      <small>{data.text} · ready</small>
+      <small>{data.text} · {data.status ? statusLabel[data.status] : "ready"}</small>
     </header>
   </section>;
 }
