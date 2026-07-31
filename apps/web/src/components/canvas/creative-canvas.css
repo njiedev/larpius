@@ -32,26 +32,14 @@
   justify-self: start;
   gap: 9px;
   height: 40px;
-  padding: 4px 10px 4px 4px;
+  padding: 3px 10px 3px 6px;
   background: var(--island);
-  border-radius: 8px;
+  border: 1.5px solid var(--ink);
+  border-radius: 5px 8px 6px 4px;
   box-shadow: var(--island-shadow);
 }
 
-.brand-mark > span {
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  color: white;
-  background: var(--primary);
-  border-radius: 6px;
-  font-size: 15px;
-  font-weight: 650;
-}
-
-.brand-mark div { display: flex; align-items: baseline; gap: 6px; }
-.brand-mark strong { font-size: 15px; letter-spacing: -.35px; }
+.brand-mark img { width: 86px; height: 32px; object-fit: cover; mix-blend-mode: multiply; }
 .brand-mark small { color: var(--muted); font-size: 10px; }
 
 .project-title {
@@ -93,21 +81,24 @@
 .topbar-actions button {
   height: 40px;
   padding: 0 15px;
-  color: white;
-  background: var(--primary);
-  border: 0;
-  border-radius: 8px;
+  color: var(--ink);
+  background: var(--island);
+  border: 1.5px solid var(--ink);
+  border-radius: 5px 7px 5px 8px;
   box-shadow: var(--island-shadow);
   font-size: 14px;
+  font-family: var(--font-doodle);
   font-weight: 600;
   cursor: pointer;
 }
-.topbar-actions button:hover { background: var(--primary-hover); }
-.topbar-actions button:active { background: var(--primary-active); }
+.topbar-actions button:hover { color: white; background: var(--ink); }
+.topbar-actions button:active { transform: translate(1px, 1px); box-shadow: none; }
+.avatars span { color: var(--ink); background: white; border-color: var(--ink); }
+.avatars span + span { color: white; background: var(--ink); }
 
 .canvas-stage { position: relative; width: 100%; height: 100vh; }
 .canvas-stage > .react-flow { width: 100%; }
-.canvas-chat__error { margin: 8px 14px; padding: 9px 10px; color: #c92a2a; background: #fff5f5; border: 1px solid #ffc9c9; border-radius: 6px; font-size: 11px; }
+.canvas-chat__error { margin: 8px 14px; padding: 9px 10px; color: var(--ink); background: white; border: 1px dashed var(--ink); border-radius: 4px 7px 5px 6px; font-size: 11px; }
 .react-flow__pane { cursor: grab; }
 .react-flow__pane.dragging { cursor: grabbing; }
 .react-flow__node { border: 0; background: transparent; }
@@ -118,15 +109,15 @@
   width: 310px;
   overflow: hidden;
   background: var(--island);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px 9px 7px 5px;
   box-shadow: var(--island-shadow);
   transition: border-color .12s, box-shadow .12s;
 }
 .react-flow__node.selected .sketch-node,
 .sketch-node.is-selected {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 2px var(--primary), var(--island-shadow);
+  border-color: var(--ink);
+  box-shadow: 0 0 0 2px white, 0 0 0 4px var(--ink), var(--island-shadow);
 }
 .sketch-node__header {
   display: flex;
@@ -193,7 +184,7 @@
 .object-field textarea:focus { outline: 2px solid var(--primary-light); border-color: var(--primary); }
 .object-context { display: flex; justify-content: space-between; margin-top: 9px; color: var(--muted); font-size: 9px; }
 .object-context small { font-size: 9px; }
-.object-generate { width: 100%; margin-top: 10px; padding: 9px; color: white; background: var(--primary); border: 0; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; }
+.object-generate { width: 100%; margin-top: 10px; padding: 9px; color: white; background: var(--primary); border: 1.5px solid var(--ink); border-radius: 4px 7px 5px 6px; font-family: var(--font-doodle); font-size: 12px; font-weight: 600; cursor: pointer; }
 .object-generate:hover { background: var(--primary-hover); }
 .status-dot { width: 8px; height: 8px; border-radius: 50%; }
 .status-dot--finished { background: #2f9e44; }
@@ -295,7 +286,8 @@
   padding: 4px;
   transform: translateX(-50%);
   background: var(--island);
-  border-radius: 8px;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px 9px 5px 8px;
   box-shadow: var(--island-shadow);
 }
 .toolbar-caption {
@@ -314,8 +306,9 @@
   color: var(--ink);
   background: transparent;
   border: 0;
-  border-radius: 8px;
-  font-size: 12px;
+  border-radius: 5px;
+  font-family: var(--font-doodle);
+  font-size: 13px;
   cursor: pointer;
 }
 
@@ -331,17 +324,17 @@
   background: var(--canvas);
 }
 .canvas-chat__logo { width: min(430px, 76vw); height: auto; mix-blend-mode: multiply; }
-.canvas-chat h1 { margin: -22px 0 8px; font-size: clamp(26px, 4vw, 40px); letter-spacing: -1.4px; }
+.canvas-chat h1 { margin: -22px 0 8px; font-family: var(--font-doodle); font-size: clamp(28px, 4vw, 42px); font-weight: 500; letter-spacing: -1px; transform: rotate(-.5deg); }
 .canvas-chat > p { max-width: 520px; margin: 0 0 24px; color: var(--muted); text-align: center; font-size: 13px; line-height: 1.6; }
-.canvas-chat form { width: min(650px, 100%); padding: 10px; background: var(--island); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--island-shadow); }
+.canvas-chat form { width: min(650px, 100%); padding: 10px; background: var(--island); border: 1.5px solid var(--ink); border-radius: 7px 11px 8px 6px; box-shadow: var(--island-shadow); }
 .canvas-chat textarea { width: 100%; min-height: 108px; padding: 10px; color: var(--ink); background: transparent; border: 0; outline: 0; resize: none; font: inherit; font-size: 14px; line-height: 1.55; }
 .canvas-chat form > div { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
 .canvas-chat label input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.canvas-chat label span { display: block; max-width: 260px; padding: 8px 10px; overflow: hidden; color: var(--muted); background: var(--surface-high); border-radius: 6px; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; font-size: 11px; }
-.canvas-chat form button { padding: 9px 12px; color: white; background: var(--primary); border: 0; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; }
+.canvas-chat label span { display: block; max-width: 260px; padding: 8px 10px; overflow: hidden; color: var(--ink); background: white; border: 1px dashed var(--ink); border-radius: 4px 6px 5px 3px; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; font-family: var(--font-doodle); font-size: 12px; }
+.canvas-chat form button { padding: 9px 12px; color: white; background: var(--primary); border: 1.5px solid var(--ink); border-radius: 4px 7px 5px 6px; font-family: var(--font-doodle); font-size: 12px; font-weight: 600; cursor: pointer; }
 .canvas-chat form button:disabled { opacity: .45; cursor: default; }
 .canvas-chat form button b { margin-left: 6px; }
-.canvas-chat--compact { inset: 72px auto 16px 16px; width: 300px; justify-content: flex-start; align-items: stretch; padding: 14px; background: var(--island); border-radius: 8px; box-shadow: var(--island-shadow); }
+.canvas-chat--compact { inset: 72px auto 16px 16px; width: 300px; justify-content: flex-start; align-items: stretch; padding: 14px; background: var(--island); border: 1.5px solid var(--ink); border-radius: 6px 9px 7px 5px; box-shadow: var(--island-shadow); }
 .canvas-chat--compact .canvas-chat__logo { width: 132px; margin: -18px auto -28px; }
 .canvas-chat--compact form { width: 100%; margin-top: auto; padding: 7px; box-shadow: none; }
 .canvas-chat--compact textarea { min-height: 72px; font-size: 11px; }
@@ -349,7 +342,9 @@
 .canvas-chat--compact form button { padding: 7px; font-size: 9px; }
 .agent-notes { display: grid; gap: 8px; margin-top: 12px; overflow: auto; }
 .agent-notes > span { color: var(--muted); font-size: 9px; letter-spacing: .7px; }
-.agent-notes p { margin: 0; padding: 10px; color: #55545e; background: var(--primary-light); border-radius: 6px; font-size: 10px; line-height: 1.45; }
+.agent-notes p { margin: 0; padding: 10px; color: var(--ink); background: white; border: 1px solid var(--ink); border-radius: 4px 7px 5px 6px; font-family: var(--font-doodle); font-size: 11px; line-height: 1.45; }
+.agent-notes p:nth-child(even) { transform: rotate(-.35deg); }
+.agent-notes p:nth-child(odd) { transform: rotate(.25deg); }
 .canvas-toolbar button:hover { background: var(--surface-high); }
 .canvas-toolbar button:active { color: var(--selected-ink); background: var(--selected-bg); }
 .canvas-toolbar button span {
@@ -374,11 +369,12 @@
   transform: translateX(-50%);
   color: #55545e;
   background: var(--island);
-  border-radius: 8px;
+  border: 1px solid var(--ink);
+  border-radius: 5px 7px 6px 4px;
   box-shadow: var(--island-shadow);
   font-size: 11px;
 }
-.canvas-note span { margin-right: 7px; color: var(--primary); }
+.canvas-note span { margin-right: 7px; color: var(--ink); }
 .react-flow__controls {
   overflow: hidden;
   margin: 16px !important;
@@ -405,8 +401,8 @@
 @media (max-width: 760px) {
   .canvas-stage > .react-flow { width: 100%; }
   .topbar { inset: 12px 12px auto; grid-template-columns: 1fr auto; }
-  .brand-mark { width: 40px; padding: 4px; }
-  .brand-mark div, .project-title, .avatars { display: none; }
+  .brand-mark { width: 104px; padding: 3px 6px; }
+  .brand-mark small, .project-title, .avatars { display: none; }
   .topbar-actions button { width: 40px; padding: 0; font-size: 0; }
   .topbar-actions button::before { content: "↗"; font-size: 16px; }
   .canvas-toolbar {
