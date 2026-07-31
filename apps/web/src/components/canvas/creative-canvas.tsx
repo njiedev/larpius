@@ -10,7 +10,7 @@ import { isConnectionValid } from "@/features/canvas/connection-rules";
 import { parseWorkflowPlan } from "@/features/planner/workflow-plan";
 import { INITIAL_EDGES, INITIAL_NODES } from "@/features/canvas/seed-canvas";
 import { createWorkflowGroupLayout } from "@/features/canvas/workflow-group-layout";
-import { createGroupExecutionBatches } from "@/features/canvas/group-execution";
+import { cancelWorkflowRun, createWorkflowRunRequest, getWorkflowRun, startWorkflowRun } from "@/features/canvas/workflow-runs";
 import type { CreativeEdge, CreativeNode } from "@/features/canvas/canvas-types";
 import { CanvasShell } from "./canvas-shell";
 import { CanvasActionsContext } from "./canvas-actions";
@@ -37,6 +37,8 @@ function CanvasWorkspace() {
   const [notes, setNotes] = useState<string[]>([]);
   const [message, setMessage] = useState("Add nodes, then drag an output into a named input");
   const runningGroups = useRef(new Set<string>());
+  const groupRunIds = useRef(new Map<string, string>());
+  const cancelledGroups = useRef(new Set<string>());
   const validate = useCallback((connection: Connection | CreativeEdge) => isConnectionValid(connection, nodes, edges), [nodes, edges]);
   const onConnect = useCallback((connection: Connection) => {
     if (!isConnectionValid(connection, nodes, edges)) { setMessage("That connection would be incompatible, duplicated, or cyclic"); return; }
@@ -86,43 +88,53 @@ function CanvasWorkspace() {
   const runGroup = useCallback(async (groupId: string) => {
     if (runningGroups.current.has(groupId)) return;
     runningGroups.current.add(groupId);
-    let workingNodes = nodes;
+    cancelledGroups.current.delete(groupId);
     try {
-      const batches = createGroupExecutionBatches(groupId, workingNodes, edges);
-      const taskIds = new Set(batches.flat());
+      const request = createWorkflowRunRequest(groupId, nodes, edges);
+      const taskIds = new Set(request.nodes.filter((node) => node.runnable).map((node) => node.id));
       setNodes((current) => current.map((node) => node.id === groupId ? { ...node, data: { ...node.data, status: "running" } } : taskIds.has(node.id) ? { ...node, data: { ...node.data, status: "queued" } } : node));
-      setMessage(`Running ${taskIds.size} workflow objects`);
+      setMessage(`Temporal is running ${taskIds.size} workflow objects`);
+      const { runId } = await startWorkflowRun(request);
+      groupRunIds.current.set(groupId, runId);
 
-      for (const batch of batches) {
-        const batchIds = new Set(batch);
-        setNodes((current) => current.map((node) => batchIds.has(node.id) ? { ...node, data: { ...node.data, status: "running" } } : node));
-        await wait(300);
-        const createdAt = new Date().toISOString();
-        const versions = new Map(batch.flatMap((nodeId) => {
-          const node = workingNodes.find((candidate) => candidate.id === nodeId);
-          if (!node?.data.generationKind) return [];
-          return [[nodeId, createFakeVersion(node.data.generationKind, node.data.prompt ?? "", resolveNodeInputs(nodeId, workingNodes, edges), createdAt)] as const];
-        }));
-        workingNodes = workingNodes.map((node) => {
-          const version = versions.get(node.id);
-          return version ? { ...node, data: { ...node.data, status: "finished" as const, versions: [...(node.data.versions ?? []), version], activeVersionId: version.id } } : node;
-        });
+      while (groupRunIds.current.get(groupId) === runId) {
+        const snapshot = await getWorkflowRun(runId);
         setNodes((current) => current.map((node) => {
-          const version = versions.get(node.id);
-          return version ? { ...node, data: { ...node.data, status: "finished", versions: [...(node.data.versions ?? []), version], activeVersionId: version.id } } : node;
+          if (node.id === groupId) return { ...node, data: { ...node.data, status: snapshot.status === "finished" ? "finished" : snapshot.status === "failed" ? "failed" : "running" } };
+          const nodeState = snapshot.nodes[node.id];
+          if (!nodeState) return node;
+          const version = nodeState.version;
+          const versions = version && !node.data.versions?.some((candidate) => candidate.id === version.id)
+            ? [...(node.data.versions ?? []), version]
+            : node.data.versions;
+          return { ...node, data: { ...node.data, status: nodeState.status, versions, activeVersionId: version?.id ?? node.data.activeVersionId } };
         }));
-        await wait(180);
+        if (snapshot.status === "finished") {
+          setMessage("Workflow finished durably through Temporal");
+          break;
+        }
+        if (snapshot.status === "failed") throw new Error(snapshot.error ?? "Workflow execution failed");
+        await wait(250);
       }
-
-      setNodes((current) => current.map((node) => node.id === groupId ? { ...node, data: { ...node.data, status: "finished" } } : node));
-      setMessage("Workflow finished — every object has a fresh output");
     } catch (error) {
+      if (cancelledGroups.current.has(groupId)) return;
       setNodes((current) => current.map((node) => node.id === groupId || (node.parentId === groupId && (node.data.status === "queued" || node.data.status === "running")) ? { ...node, data: { ...node.data, status: "failed" } } : node));
       setMessage(error instanceof Error ? error.message : "Workflow execution failed");
     } finally {
       runningGroups.current.delete(groupId);
+      groupRunIds.current.delete(groupId);
+      cancelledGroups.current.delete(groupId);
     }
   }, [edges, nodes, setNodes]);
+  const cancelGroup = useCallback(async (groupId: string) => {
+    const runId = groupRunIds.current.get(groupId);
+    if (!runId) return;
+    cancelledGroups.current.add(groupId);
+    groupRunIds.current.delete(groupId);
+    await cancelWorkflowRun(runId);
+    setNodes((current) => current.map((node) => node.id === groupId || (node.parentId === groupId && (node.data.status === "queued" || node.data.status === "running")) ? { ...node, data: { ...node.data, status: "cancelled" } } : node));
+    setMessage("Workflow run cancelled");
+  }, [setNodes]);
 
   const planWorkflow = useCallback(async (brief: ChatBrief, signal: AbortSignal) => {
     const response = await fetch("/api/plan", { method: "POST", signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: brief.prompt, attachment: brief.image ? { name: brief.image.name, mediaType: "image" } : undefined }) });
@@ -157,7 +169,7 @@ function CanvasWorkspace() {
   if (!started) return <CanvasChat onSubmit={planWorkflow} />;
 
   return <CanvasShell>
-    <CanvasActionsContext.Provider value={{ inputsFor, updateNode, runNode, runGroup }}>
+    <CanvasActionsContext.Provider value={{ inputsFor, updateNode, runNode, runGroup, cancelGroup }}>
     <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={onConnect} onConnectStart={(_, params) => setMessage(params.handleType === "source" ? "Now drag to a compatible named input" : "Now drag to an upstream output")} onConnectEnd={() => setMessage("Drag between an output and a compatible named input")} isValidConnection={validate} connectionRadius={48} defaultViewport={{ x: 40, y: 0, zoom: 0.85 }} minZoom={0.3} maxZoom={1.8} deleteKeyCode={["Backspace", "Delete"]} proOptions={{ hideAttribution: true }}>
       <Background variant={BackgroundVariant.Dots} gap={23} size={1.25} color="#b9b1a2" />
       <Controls position="bottom-left" showInteractive={false} />

@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@larpius/contracts": "workspace:*",
     "@larpius/workflows": "workspace:*",
     "@temporalio/worker": "1.21.1"
   },
