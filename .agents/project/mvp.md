@@ -4,17 +4,18 @@
 
 A user opens a chat-first locally running application, optionally attaches a product image, and asks an agent to produce an advertising image.
 
-The agent explains its plan, then creates unexecuted creative objects. Each object exposes its output preview above its model, editable prompt, connected context, and Generate action. Text and image are the first real generation path; video and audio objects exercise the same typed workflow with deterministic demo output. Named, typed edges pass the selected media output into compatible inputs.
+The agent explains its plan, then creates a grouped set of unexecuted creative objects. Each object exposes its output preview, model, editable prompt, and Generate action. Text and image are the first real generation path; video and audio objects exercise the same typed workflow with deterministic demo output. Named, typed edges pass selected media outputs into compatible inputs, including multiple compatible sources entering one named input.
 
-The user edits or disconnects an input, sees the resolved context change, and reruns the affected node. Each run creates an immutable output version, and the active version is what downstream nodes resolve. The first increment may use a deterministic fake generator; the same workflow is then connected to the API, Temporal, and real model providers.
+The user can edit or disconnect an input, run one object, or execute the whole group in dependency order. Each group run is managed durably by Temporal, creates immutable output versions, and passes the active upstream result into downstream nodes. The current worker uses deterministic generation activities; real text and image providers remain the final generation integration.
 
 ## Required capabilities
 
 - A user can begin with a conversational creative request and optional image attachment.
 - Text, image, video, and audio use one unified creative-object model rather than separate asset and generator categories.
-- The agent creates visible but unexecuted objects and explains its plan before the user generates them.
+- The agent creates a visible grouped workflow of unexecuted objects and explains its plan before the user generates them.
 - Nodes can be positioned, selected, edited, deleted, and connected.
-- Connections represent named, typed inputs and outputs, including video last-frame and audio outputs.
+- Connections represent named, typed inputs and outputs, including video last-frame and audio outputs, and one named input can receive multiple compatible sources.
+- A user can run an agent-created group; independent roots run together and downstream objects wait for their dependencies.
 - A pure, tested resolver determines the context a generation node receives from its connected inputs and their active versions.
 - An agent can create and connect the text-analysis and image-generation steps for the demonstrated request.
 - Every generative node exposes its selected model and editable prompt.
@@ -30,7 +31,7 @@ The user edits or disconnects an input, sees the resolved context change, and re
 - Real video and audio model generation (their canvas objects and deterministic demo outputs are included)
 - Timeline editing
 - Three-concept fan-out
-- Grouping, duplication, and undo/redo
+- Duplication and undo/redo
 - Rich inspector and comparison views
 - Two-client collaboration and presence in the first executable increment
 - Agent canvas-region claiming
@@ -49,6 +50,8 @@ The user edits or disconnects an input, sees the resolved context change, and re
 
 - A product image can be uploaded and a creative brief can be edited locally.
 - The agent constructs the text-analysis and image-generation workflow as visible nodes.
+- Agent-created objects appear in one movable workflow group.
+- Running the group executes every generative object in dependency order while treating uploaded assets as ready context.
 - Brief and image edges connect to distinct named inputs.
 - Inspecting a generation node shows exactly which context its next run will receive.
 - Editing or disconnecting an upstream input changes the resolved context.

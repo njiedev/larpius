@@ -30,6 +30,42 @@ Record only choices with meaningful consequences. Routine implementation choices
 
 ## Implemented decisions
 
+### 2026-07-31 — Put grouped execution behind NestJS and Temporal
+
+- Context: Browser-local dependency execution proved the interaction but could not survive a browser or application-process interruption and did not demonstrate the target orchestration stack.
+- Choice: Serialize the grouped graph into shared run contracts, start it through NestJS, execute dependency batches in a Temporal workflow, run deterministic generation as retryable worker activities, and poll run state from the canvas. The group control also cancels the active Temporal run.
+- Why: The user approved finishing durable orchestration before deciding whether to pay for real generation providers.
+- Alternatives considered: Keep execution in the browser, add a direct NestJS job loop without Temporal, or wait to add orchestration until real providers were selected.
+- Consequences: Group execution now has a durable run ID, retries, activity timeouts, queryable status, and cancellation without model cost. Yjs remains responsible only for future collaborative canvas editing, while PostgreSQL persistence and real providers remain separate later increments.
+- Evidence: `apps/api/src/runs.controller.ts`, `apps/api/src/runs.service.ts`, `packages/workflows/src/workflows.ts`, `apps/worker/src/activities.ts`, and browser/API integration verification
+
+### 2026-07-31 — Use Claude for validated workflow planning
+
+- Context: The chat-first experience needed a real agent to construct typed, unexecuted canvas workflows without allowing malformed model output to break the canvas.
+- Choice: Use the Anthropic Messages API behind the Next.js planning route with structured tool output, explicit media-port rules, local validation, one automatic repair attempt, and an exact-request disk cache keyed by prompt, attachment metadata, model, and cache version.
+- Why: The user selected Claude based on available credentials and explicitly requested response caching and automatic repair.
+- Alternatives considered: Retain the deterministic local planner, use another hosted model provider, or accept unvalidated planner output.
+- Consequences: Planning is model-backed while generation remains local and deterministic. Cached requests bypass Anthropic, and changing the prompt, attachment metadata, model, or cache version creates a cache miss.
+- Evidence: `apps/web/src/app/api/plan/route.ts`, `apps/web/src/features/planner/plan-cache.ts`, and `apps/web/src/features/planner/workflow-plan.ts`
+
+### 2026-07-31 — Allow multiple sources on one named input
+
+- Context: Direct product observation showed several media objects feeding the same named context input.
+- Choice: Permit multiple compatible incoming edges on one target handle while continuing to reject incompatible types, exact duplicates, self-connections, and cycles.
+- Why: The user supplied a Melius workflow screenshot and explicitly corrected the earlier single-value-input assumption.
+- Alternatives considered: Restrict each named input to one edge or replace its existing edge when a new source is connected.
+- Consequences: Input resolution returns every connected source, planner validation permits shared target handles, and generation receives the combined context.
+- Evidence: `apps/web/src/features/canvas/connection-rules.ts`, `apps/web/src/features/canvas/context-resolver.ts`, and focused tests
+
+### 2026-07-31 — Execute agent plans as grouped dependency graphs
+
+- Context: The planned objects needed to behave as one visible workflow with a single run action, matching the observed grouped workflow interaction.
+- Choice: Place each agent-created plan in a native React Flow parent group and execute its generative members in topological batches. Uploaded assets are treated as ready context; independent roots may run together; downstream objects wait for internal dependencies.
+- Why: The user explicitly approved grouping agent-created objects and running the complete workflow from the group play control.
+- Alternatives considered: Keep plans as unrelated canvas objects, run every object simultaneously without dependency ordering, or require users to run every card manually.
+- Consequences: Group membership is represented by React Flow parent relationships, local execution appends immutable versions in dependency order, and the same execution boundary can later be moved behind the API and Temporal.
+- Evidence: `apps/web/src/features/canvas/group-execution.ts`, `apps/web/src/components/canvas/creative-canvas.tsx`, and browser verification
+
 ### 2026-07-31 — Use media-typed ports as the canvas contract
 
 - Context: Direct product observation showed that creative objects accept multiple media-specific inputs and that a video object can emit more than one kind of result.

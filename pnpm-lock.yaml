@@ -20,6 +20,9 @@ importers:
 
   apps/api:
     dependencies:
+      '@larpius/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@nestjs/common':
         specifier: ^11.0.1
         version: 11.1.28(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -29,6 +32,9 @@ importers:
       '@nestjs/platform-express':
         specifier: ^11.0.1
         version: 11.1.28(@nestjs/common@11.1.28(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.28)
+      '@temporalio/client':
+        specifier: 1.21.1
+        version: 1.21.1
       reflect-metadata:
         specifier: ^0.2.2
         version: 0.2.2
@@ -157,6 +163,9 @@ importers:
 
   apps/worker:
     dependencies:
+      '@larpius/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@larpius/workflows':
         specifier: workspace:*
         version: link:../../packages/workflows
@@ -198,6 +207,9 @@ importers:
 
   packages/workflows:
     dependencies:
+      '@larpius/contracts':
+        specifier: workspace:*
+        version: link:../contracts
       '@temporalio/workflow':
         specifier: 1.21.1
         version: 1.21.1

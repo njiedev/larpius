@@ -12,7 +12,9 @@ The intended outcome is a convincing live demonstration to the Melius CEO and ev
 
 A user provides a product image and creative brief, then asks an agent to produce an advertising image.
 
-The experience begins as a chat. After the user submits a request, the agent exposes its plan and creates unexecuted text and image objects on the canvas. Each creative object combines its generated preview, selected model, editable prompt, typed inputs, Generate action, and immutable output versions; uploaded or authored content is an initial version of the same object rather than a separate asset-node category.
+The experience begins as a chat. After the user submits a request, the agent exposes its plan and creates a grouped set of unexecuted creative objects on the canvas. Each creative object combines its generated preview, selected model, editable prompt, typed inputs, Generate action, and immutable output versions; uploaded or authored content is an initial version of the same object rather than a separate asset-node category.
+
+Multiple compatible upstream objects may feed the same named input. The user can run an individual object or execute the grouped workflow, which runs independent roots first and passes their fresh outputs into downstream objects.
 
 ## Project shape
 
