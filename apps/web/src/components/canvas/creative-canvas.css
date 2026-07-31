@@ -107,6 +107,7 @@
 
 .canvas-stage { position: relative; width: 100%; height: 100vh; }
 .canvas-stage > .react-flow { width: 100%; }
+.canvas-chat__error { margin: 8px 14px; padding: 9px 10px; color: #c92a2a; background: #fff5f5; border: 1px solid #ffc9c9; border-radius: 6px; font-size: 11px; }
 .react-flow__pane { cursor: grab; }
 .react-flow__pane.dragging { cursor: grabbing; }
 .react-flow__node { border: 0; background: transparent; }
