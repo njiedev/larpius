@@ -4,14 +4,6 @@ Record only choices with meaningful consequences. Routine implementation choices
 
 ## Active decision points
 
-### CRDT state ownership
-
-- Context: Yjs is selected for collaboration, but the project must define how its canvas document relates to durable PostgreSQL records.
-- Agent recommendation: Let Yjs own collaboratively editable canvas fields and PostgreSQL own runs, versions, assets, and model outputs; persist Yjs updates or snapshots without dual-writing individual canvas fields.
-- Credible alternatives: Make PostgreSQL canonical for node content and use Yjs only as an editing transport.
-- Material tradeoff: Letting Yjs own the editable document avoids conflicting writes but requires an explicit snapshot/update persistence strategy.
-- Owner/status: Undecided
-
 ### First model providers
 
 - Context: The first convincing version requires one real text model and one real image model.
@@ -37,6 +29,24 @@ Record only choices with meaningful consequences. Routine implementation choices
 - Owner/status: Undecided
 
 ## Implemented decisions
+
+### 2026-07-31 — Canvas and durable state ownership
+
+- Context: The interactive canvas needed a state boundary that would remain coherent when local React state is replaced by collaborative state.
+- Choice: Yjs will own collaboratively editable canvas fields; PostgreSQL will own assets, runs, versions, and model outputs while persisting Yjs updates or snapshots without dual-writing individual node fields.
+- Why: The user approved the recommended approach before canvas implementation began.
+- Alternatives considered: Make PostgreSQL canonical for node content and use Yjs only as an editing transport.
+- Consequences: Canvas actions are isolated from rendering state so a Yjs-backed store can replace the current local state; snapshot/update persistence must be added with the collaboration chunk.
+- Evidence: User approval and the canvas implementation plan
+
+### 2026-07-31 — React Flow canvas interaction engine
+
+- Context: The first product surface requires reliable infinite-canvas navigation, node manipulation, and typed connections.
+- Choice: Use `@xyflow/react` as the interaction engine with controlled application state and custom Larpius nodes, edges, and validation.
+- Why: It provides the interaction primitives while keeping product schemas and the hand-drawn visual language application-owned.
+- Alternatives considered: Build pan, zoom, selection, and edge routing directly.
+- Consequences: React Flow types remain frontend-only; shared contracts describe product data independently of the rendering library.
+- Evidence: `apps/web/src/components/canvas/creative-canvas.tsx`
 
 ### 2026-07-31 — Hand-drawn visual direction
 

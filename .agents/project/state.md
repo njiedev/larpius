@@ -14,15 +14,17 @@ Last verified: 2026-07-31
 - The Temporal worker connects to the local server and polls the `larpius` task queue.
 - The Yjs WebSocket server listens on port 4444.
 - The generated Next.js application runs on port 3000.
+- The web application presents a full-screen React Flow creative canvas with a paper-and-doodles visual system.
+- File, text, image, and group nodes can be selected, dragged, created from a toolbar, deleted, and connected through typed handles.
+- The canvas includes pan, zoom, fit-view, minimap, responsive controls, a seeded advertising workflow, and cycle/duplicate/type connection validation.
 - Build, type-check, lint, and test commands pass.
 
 ## In progress
 
-- The generated Next.js screen has not yet been replaced with the creative canvas.
+- Local authoring behavior such as inline editing, file drops, grouping, duplication, and undo/redo is not implemented yet.
 
 ## Known problems
 
-- The canvas UI and business logic are not implemented.
 - MikroORM dependencies exist, but entities, migrations, and NestJS integration are not implemented.
 - The Temporal worker has a scaffold workflow but no generation activities.
 - Yjs is running, but the web application does not connect to it yet.
@@ -30,7 +32,7 @@ Last verified: 2026-07-31
 
 ## Next checkpoint
 
-Replace the generated Next.js screen with an infinite paper-style React Flow canvas containing draggable and connectable file, text, and image nodes.
+Add local canvas authoring behavior: inline node editing, file drops and previews, grouping, duplication, and undo/redo.
 
 ## Verification
 
