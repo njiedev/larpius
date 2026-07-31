@@ -1,0 +1,15 @@
+packages:
+  - apps/*
+  - packages/*
+
+allowBuilds:
+  '@swc/core': true
+  esbuild: true
+  protobufjs: true
+  sharp: true
+  unrs-resolver: true
+
+minimumReleaseAgeExclude:
+  - '@mikro-orm/core@7.1.9'
+  - '@mikro-orm/postgresql@7.1.9'
+  - '@mikro-orm/sql@7.1.9'

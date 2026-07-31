@@ -1,0 +1,26 @@
+import { NativeConnection, Worker } from '@temporalio/worker';
+import { fileURLToPath } from 'node:url';
+
+const address = process.env.TEMPORAL_ADDRESS ?? 'localhost:7233';
+const namespace = process.env.TEMPORAL_NAMESPACE ?? 'default';
+const taskQueue = process.env.TEMPORAL_TASK_QUEUE ?? 'larpius';
+
+async function run(): Promise<void> {
+  const connection = await NativeConnection.connect({ address });
+  const worker = await Worker.create({
+    connection,
+    namespace,
+    taskQueue,
+    workflowsPath: fileURLToPath(
+      new URL('../../../packages/workflows/src/workflows.ts', import.meta.url),
+    ),
+  });
+
+  console.log(`Temporal worker listening on ${taskQueue}`);
+  await worker.run();
+}
+
+run().catch((error: unknown) => {
+  console.error('Temporal worker failed', error);
+  process.exitCode = 1;
+});
