@@ -26,7 +26,10 @@ export function BaseNode({ data, selected, children }: NodeProps<CreativeNode> &
         {data.status && <span className={`status-dot status-dot--${data.status}`} title={data.status} />}
       </header>
       <div className="sketch-node__body">{children}</div>
-      {hasOutput && <Handle id="output" type="source" position={Position.Right} className="sketch-handle" />}
+      {hasOutput && <div className="node-output">
+        <span>output</span>
+        <Handle id="output" type="source" position={Position.Right} className="sketch-handle" />
+      </div>}
     </article>
   );
 }
