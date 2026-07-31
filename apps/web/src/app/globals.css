@@ -1,21 +1,22 @@
 @import "@xyflow/react/dist/style.css";
 
 :root {
-  --canvas: #f6f6f9;
+  --canvas: #fbfbf8;
   --island: #ffffff;
-  --surface-high: #f1f0ff;
-  --border: #ebebeb;
-  --border-strong: #c5c5d0;
-  --ink: #1b1b1f;
-  --muted: #777680;
-  --primary: #6965db;
-  --primary-hover: #5753d0;
-  --primary-active: #4440bf;
-  --primary-light: #e3e2fe;
-  --selected-bg: #e0dfff;
-  --selected-ink: #030064;
-  --island-shadow: 0 0 1px rgba(0, 0, 0, .17), 0 0 3px rgba(0, 0, 0, .08), 0 7px 14px rgba(0, 0, 0, .05);
+  --surface-high: #f4f4f1;
+  --border: #d9d9d3;
+  --border-strong: #8d8d87;
+  --ink: #151515;
+  --muted: #686863;
+  --primary: #171717;
+  --primary-hover: #353535;
+  --primary-active: #000000;
+  --primary-light: #eeeeea;
+  --selected-bg: #e8e8e3;
+  --selected-ink: #000000;
+  --island-shadow: 2px 3px 0 rgba(0, 0, 0, .12);
   --font-ui: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-doodle: var(--font-ui);
 }
 
 * { box-sizing: border-box; }
