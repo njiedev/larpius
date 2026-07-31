@@ -3,8 +3,6 @@ import { Handle, Position, type NodeProps } from "@xyflow/react";
 import { INPUT_SPECS, OUTPUT_SPECS } from "@/features/canvas/canvas-constants";
 import type { CreativeNode } from "@/features/canvas/canvas-types";
 
-const icons = { file: "↳", text: "T", image: "◇", video: "▶", audio: "♫", group: "□" } as const;
-
 export function BaseNode({ data, selected, children }: NodeProps<CreativeNode> & { children: React.ReactNode }) {
   const inputs = data.generationKind ? INPUT_SPECS[data.generationKind] : [];
   const outputs = data.generationKind ? OUTPUT_SPECS[data.generationKind] : [];
@@ -15,12 +13,8 @@ export function BaseNode({ data, selected, children }: NodeProps<CreativeNode> &
         <span>{input.label}</span>
       </div>)}
       <header className="sketch-node__header">
-        <span className="sketch-node__icon" aria-hidden>{icons[data.nodeType]}</span>
-        <div>
-          <span className="sketch-node__kind">{data.generationKind} object</span>
-          <h2>{data.title}</h2>
-        </div>
-        {data.status && <span className={`status-dot status-dot--${data.status}`} title={data.status} />}
+        <h2 className="visually-hidden">{data.title}</h2>
+        <span className="sketch-node__model">{data.model}</span>
       </header>
       <div className="sketch-node__body">{children}</div>
       {outputs.map((output, index) => <div className={`node-output port--${output.dataType}`} style={{ top: outputs.length === 1 ? "50%" : 120 + index * 48 }} key={output.id}>

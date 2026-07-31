@@ -13,7 +13,6 @@ export function isConnectionValid(connection: Connection | CreativeEdge, nodes: 
   const outputType = getNodeOutputType(source.data, connection.sourceHandle);
   const inputSpec = getInputSpec(target.data, connection.targetHandle);
   if (!outputType || !inputSpec || inputSpec.dataType !== outputType) return false;
-  if (edges.some((edge) => edge.target === target.id && edge.targetHandle === connection.targetHandle)) return false;
 
   const adjacency = new Map<string, string[]>();
   for (const edge of edges) adjacency.set(edge.source, [...(adjacency.get(edge.source) ?? []), edge.target]);

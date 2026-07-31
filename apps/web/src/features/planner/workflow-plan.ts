@@ -22,7 +22,7 @@ export function parseWorkflowPlan(value: unknown): WorkflowPlan {
 
   if (value.edges.length > 24) throw new Error("Planner created too many connections.");
   const byId = new Map(nodes.map((node) => [node.id, node]));
-  const occupied = new Set<string>();
+  const connections = new Set<string>();
   const adjacency = new Map<string, string[]>();
   const edges = value.edges.map((edge) => {
     if (!isRecord(edge) || !isShortString(edge.sourceNodeId, 48) || !isShortString(edge.targetNodeId, 48) || !isShortString(edge.sourceHandle, 48) || !isShortString(edge.targetHandle, 48)) throw new Error("Planner returned a malformed connection.");
@@ -32,9 +32,9 @@ export function parseWorkflowPlan(value: unknown): WorkflowPlan {
     const output = OUTPUT_SPECS[source.kind].find((port) => port.id === edge.sourceHandle);
     const input = INPUT_SPECS[target.kind].find((port) => port.id === edge.targetHandle);
     if (!output || !input || output.dataType !== input.dataType) throw new Error(`Planner connected incompatible ports on ${source.id} and ${target.id}.`);
-    const inputKey = `${target.id}:${input.id}`;
-    if (occupied.has(inputKey)) throw new Error(`Planner connected more than one source to ${inputKey}.`);
-    occupied.add(inputKey);
+    const connectionKey = `${source.id}:${output.id}->${target.id}:${input.id}`;
+    if (connections.has(connectionKey)) throw new Error(`Planner duplicated connection ${connectionKey}.`);
+    connections.add(connectionKey);
     adjacency.set(source.id, [...(adjacency.get(source.id) ?? []), target.id]);
     return { sourceNodeId: source.id, sourceHandle: output.id, targetNodeId: target.id, targetHandle: input.id };
   });

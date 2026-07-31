@@ -9,7 +9,17 @@ const valid = { notes: ["Create direction, then a key frame."], nodes: [
 
 test("accepts a valid typed workflow plan", () => assert.deepEqual(parseWorkflowPlan(valid), valid));
 test("rejects incompatible ports", () => assert.throws(() => parseWorkflowPlan({ ...valid, edges: [{ sourceNodeId: "frame", sourceHandle: "image", targetNodeId: "direction", targetHandle: "text" }] }), /incompatible/));
-test("rejects occupied single-value inputs", () => assert.throws(() => parseWorkflowPlan({ ...valid, edges: [...valid.edges, ...valid.edges] }), /more than one source/));
+test("allows multiple sources into one named input", () => {
+  const plan = { notes: ["Combine two directions."], nodes: [
+    ...valid.nodes,
+    { id: "direction-two", kind: "text", title: "Direction two", prompt: "Write another direction.", model: "text-model" },
+  ], edges: [
+    ...valid.edges,
+    { sourceNodeId: "direction-two", sourceHandle: "text", targetNodeId: "frame", targetHandle: "text" },
+  ] };
+  assert.deepEqual(parseWorkflowPlan(plan), plan);
+});
+test("rejects exact duplicate connections", () => assert.throws(() => parseWorkflowPlan({ ...valid, edges: [...valid.edges, ...valid.edges] }), /duplicated connection/));
 test("rejects cycles", () => assert.throws(() => parseWorkflowPlan({ notes: ["Loop"], nodes: [
   { id: "one", kind: "text", title: "One", prompt: "One", model: "text-model" },
   { id: "two", kind: "text", title: "Two", prompt: "Two", model: "text-model" },
