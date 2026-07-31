@@ -54,3 +54,29 @@ export type CanvasEdge = {
 };
 
 export type RunStatus = 'queued' | 'running' | 'finished' | 'failed' | 'cancelled';
+
+export type WorkflowPlanNode = {
+  id: string;
+  kind: GenerationKind;
+  title: string;
+  prompt: string;
+  model: string;
+};
+
+export type WorkflowPlanEdge = {
+  sourceNodeId: string;
+  sourceHandle: string;
+  targetNodeId: string;
+  targetHandle: string;
+};
+
+export type WorkflowPlan = {
+  notes: string[];
+  nodes: WorkflowPlanNode[];
+  edges: WorkflowPlanEdge[];
+};
+
+export type WorkflowPlanRequest = {
+  prompt: string;
+  attachment?: { name: string; mediaType: string };
+};

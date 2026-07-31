@@ -1,0 +1,31 @@
+# Real Agent Planner Chunk
+
+## Finish line
+
+A creative request is sent to a real text model and becomes a validated, unexecuted graph of typed creative objects. Generation remains deterministic in this chunk.
+
+## Architecture
+
+1. `CanvasChat` owns request UI state, cancellation, and retryable errors.
+2. `CreativeCanvas` calls the server-only `/api/plan` route.
+3. The route calls the OpenAI Responses API with strict JSON Schema output.
+4. `parseWorkflowPlan` independently validates the untrusted response, including IDs, bounds, ports, occupied inputs, and cycles.
+5. The client compiles the valid plan into React Flow nodes and edges. Uploaded images are added locally as finished image objects.
+
+## Files
+
+- `packages/contracts/src/index.ts`: provider-neutral plan request and graph contracts.
+- `apps/web/src/app/api/plan/route.ts`: secret-holding provider boundary.
+- `apps/web/src/features/planner/workflow-plan.ts`: pure runtime validator.
+- `apps/web/src/features/planner/workflow-plan.test.ts`: malformed-plan coverage.
+- `apps/web/src/components/canvas/canvas-chat.tsx`: pending, cancellation, and error UX.
+- `apps/web/src/components/canvas/creative-canvas.tsx`: request and graph compilation.
+- `.env.example`: planner configuration.
+
+## Explicit deferrals
+
+- Real node generation and Temporal execution
+- Persistence and collaboration
+- Streaming planning notes and tool-call traces
+- Automatic execution or repair loops
+- Real video and audio providers
