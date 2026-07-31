@@ -10,8 +10,9 @@ A creative request is sent to a real text model and becomes a validated, unexecu
 2. `CreativeCanvas` calls the server-only `/api/plan` route.
 3. The route calls Anthropic's Messages API and forces a workflow-plan tool whose input follows the JSON Schema.
 4. `parseWorkflowPlan` independently validates the untrusted response, including IDs, bounds, ports, occupied inputs, and cycles.
-5. Valid plans are cached on the server by normalized request, attachment metadata, model, and schema version so identical requests do not incur another provider call.
-6. The client compiles the valid plan into React Flow nodes and edges. Uploaded images are added locally as finished image objects.
+5. If the first structured plan fails validation, the route gives Claude the invalid plan and exact validation error for one repair attempt.
+6. Valid plans are cached on the server by normalized request, attachment metadata, model, and schema version so identical requests do not incur another provider call.
+7. The client compiles the valid plan into React Flow nodes and edges. Uploaded images are added locally as finished image objects.
 
 ## Files
 
