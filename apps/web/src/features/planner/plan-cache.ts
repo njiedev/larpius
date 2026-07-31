@@ -4,7 +4,7 @@ import path from "node:path";
 import type { WorkflowPlan, WorkflowPlanRequest } from "@larpius/contracts";
 import { parseWorkflowPlan } from "./workflow-plan";
 
-const CACHE_VERSION = 1;
+const CACHE_VERSION = 2;
 
 export function createPlanCacheKey(request: WorkflowPlanRequest, model: string) {
   const normalized = {

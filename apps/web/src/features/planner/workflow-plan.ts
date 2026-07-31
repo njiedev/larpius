@@ -53,3 +53,12 @@ export function parseWorkflowPlan(value: unknown): WorkflowPlan {
 
   return { notes: value.notes.map((note) => String(note).trim()), nodes, edges };
 }
+
+export async function parseWorkflowPlanWithRepair(value: unknown, repair: (invalidPlan: unknown, validationError: string) => Promise<unknown>) {
+  try {
+    return { plan: parseWorkflowPlan(value), repaired: false };
+  } catch (error) {
+    const validationError = error instanceof Error ? error.message : "Workflow plan validation failed.";
+    return { plan: parseWorkflowPlan(await repair(value, validationError)), repaired: true };
+  }
+}
