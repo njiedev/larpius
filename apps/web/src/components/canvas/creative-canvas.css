@@ -328,6 +328,13 @@
 .canvas-chat__logo { width: min(430px, 76vw); height: auto; mix-blend-mode: multiply; }
 .canvas-chat h1 { margin: -22px 0 8px; font-family: var(--font-doodle); font-size: clamp(28px, 4vw, 42px); font-weight: 500; letter-spacing: -1px; transform: rotate(-.5deg); }
 .canvas-chat > p { max-width: 520px; margin: 0 0 24px; color: var(--muted); text-align: center; font-size: 13px; line-height: 1.6; }
+.canvas-chat > .canvas-chat__thinking { min-height: 24px; margin: -12px 0 12px; color: var(--ink); font-family: var(--font-doodle); font-size: 16px; }
+.canvas-chat__thinking::after { content: "."; animation: larping-dots 1.2s steps(1, end) infinite; }
+@keyframes larping-dots {
+  0%, 32% { content: "."; }
+  33%, 65% { content: ".."; }
+  66%, 100% { content: "..."; }
+}
 .canvas-chat form { width: min(650px, 100%); padding: 10px; background: var(--island); border: 1.5px solid var(--ink); border-radius: 7px 11px 8px 6px; box-shadow: var(--island-shadow); }
 .canvas-chat textarea { width: 100%; min-height: 108px; padding: 10px; color: var(--ink); background: transparent; border: 0; outline: 0; resize: none; font: inherit; font-size: 14px; line-height: 1.55; }
 .canvas-chat form > div { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
@@ -338,6 +345,7 @@
 .canvas-chat form button b { margin-left: 6px; }
 .canvas-chat--compact { inset: 72px auto 16px 16px; width: 300px; justify-content: flex-start; align-items: stretch; padding: 14px; background: var(--island); border: 1.5px solid var(--ink); border-radius: 6px 9px 7px 5px; box-shadow: var(--island-shadow); }
 .canvas-chat--compact .canvas-chat__logo { width: 132px; margin: -18px auto -28px; }
+.canvas-chat--compact > .canvas-chat__thinking { margin: 4px 0 8px; text-align: left; }
 .canvas-chat--compact form { width: 100%; margin-top: auto; padding: 7px; box-shadow: none; }
 .canvas-chat--compact textarea { min-height: 72px; font-size: 11px; }
 .canvas-chat--compact label span { max-width: 120px; padding: 6px; font-size: 9px; }
