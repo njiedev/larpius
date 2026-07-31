@@ -1,14 +1,14 @@
-export const CANVAS_NODE_TYPES = ['file', 'text', 'image', 'group'] as const;
+export const CANVAS_NODE_TYPES = ['file', 'text', 'image', 'video', 'audio', 'group'] as const;
 
 export type CanvasNodeType = (typeof CANVAS_NODE_TYPES)[number];
 
-export const CANVAS_DATA_TYPES = ['file', 'text', 'image'] as const;
+export const CANVAS_DATA_TYPES = ['file', 'text', 'image', 'video', 'audio'] as const;
 export type CanvasDataType = (typeof CANVAS_DATA_TYPES)[number];
 
 export type CanvasNodeStatus = 'idle' | 'queued' | 'running' | 'finished' | 'failed';
 
 export type CanvasNodeRole = 'asset' | 'generation' | 'group';
-export type GenerationKind = 'text' | 'image';
+export type GenerationKind = 'text' | 'image' | 'video' | 'audio';
 
 export type CanvasNodeVersion = {
   id: string;
@@ -16,6 +16,7 @@ export type CanvasNodeVersion = {
   outputType: CanvasDataType;
   text?: string;
   previewUrl?: string;
+  outputs?: Partial<Record<CanvasDataType, string>>;
 };
 
 export type CanvasHandle = {

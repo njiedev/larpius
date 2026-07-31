@@ -106,7 +106,7 @@
 .topbar-actions button:active { background: var(--primary-active); }
 
 .canvas-stage { position: relative; width: 100%; height: 100vh; }
-.canvas-stage > .react-flow { width: calc(100% - 316px); margin-left: 316px; }
+.canvas-stage > .react-flow { width: 100%; }
 .react-flow__pane { cursor: grab; }
 .react-flow__pane.dragging { cursor: grabbing; }
 .react-flow__node { border: 0; background: transparent; }
@@ -148,7 +148,10 @@
   font-weight: 650;
 }
 .sketch-node--file .sketch-node__icon { color: #7c4a03; background: #fff3bf; }
+.sketch-node--text .sketch-node__icon { color: #087f81; background: #d8fbf8; }
 .sketch-node--image .sketch-node__icon { color: #9c2f16; background: #ffe3e3; }
+.sketch-node--video .sketch-node__icon { color: #6543b5; background: #eee7ff; }
+.sketch-node--audio .sketch-node__icon { color: #a51e62; background: #ffe2f0; }
 .sketch-node__header > div { flex: 1; min-width: 0; }
 .sketch-node__kind {
   display: block;
@@ -175,7 +178,15 @@
 .object-preview > p { padding: 18px 10px; text-align: center; }
 .object-preview--text.has-output > p { padding: 10px; color: var(--ink); text-align: left; }
 .object-preview--image { min-height: 168px; }
-.object-preview--image img { display: block; width: 100%; height: 168px; object-fit: cover; }
+.object-preview--image img, .object-preview--video img { display: block; width: 100%; height: 168px; object-fit: cover; }
+.object-preview--video { min-height: 168px; background: #202126; }
+.object-preview--video > p { color: #c8c8cd; }
+.object-preview--video > b { position: absolute; inset: 50% auto auto 50%; display: grid; width: 38px; height: 38px; place-items: center; transform: translate(-50%, -50%); color: white; background: rgba(0,0,0,.55); border-radius: 50%; }
+.object-preview--audio { min-height: 150px; }
+.audio-wave { height: 54px; margin-top: 18px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.audio-wave i { width: 4px; display: block; background: #ec3f92; border-radius: 3px; opacity: .45; }
+.object-preview--audio.has-output .audio-wave i { opacity: 1; }
+.object-preview--audio > p { padding: 5px 10px 12px; }
 .object-field { display: grid; gap: 5px; color: var(--muted); font-size: 9px; }
 .object-field textarea { width: 100%; min-height: 74px; padding: 8px; color: var(--ink); background: white; border: 1px solid var(--border); border-radius: 5px; resize: vertical; font: inherit; font-size: 10px; line-height: 1.45; }
 .object-field textarea:focus { outline: 2px solid var(--primary-light); border-color: var(--primary); }
@@ -240,6 +251,14 @@
 .sketch-handle::after { content: ""; position: absolute; inset: -12px; border-radius: 50%; }
 .sketch-handle:hover, .sketch-handle.connectingfrom, .sketch-handle.connectingto { background: var(--primary) !important; box-shadow: 0 0 0 9px rgba(105, 101, 219, .2); }
 .sketch-handle.valid { background: #2f9e44 !important; border-color: #2f9e44 !important; box-shadow: 0 0 0 9px rgba(47, 158, 68, .18); }
+.handle--text { border-color: #22c7c9 !important; box-shadow: 0 0 0 5px rgba(34,199,201,.14); }
+.handle--image { border-color: #f28b39 !important; box-shadow: 0 0 0 5px rgba(242,139,57,.14); }
+.handle--video { border-color: #8b6de9 !important; box-shadow: 0 0 0 5px rgba(139,109,233,.14); }
+.handle--audio { border-color: #ec3f92 !important; box-shadow: 0 0 0 5px rgba(236,63,146,.14); }
+.port--text span { color: #087f81; }
+.port--image span { color: #a84f0c; }
+.port--video span { color: #6543b5; }
+.port--audio span { color: #a51e62; }
 .sketch-group {
   position: relative;
   width: 100%;
@@ -256,6 +275,10 @@
 .react-flow__node.selected .sketch-group { box-shadow: 0 0 0 2px var(--primary); }
 
 .data-edge { stroke: #777680; stroke-width: 1.7; stroke-dasharray: 6 4; }
+.data-edge--text { stroke: #22aeb0; }
+.data-edge--image { stroke: #dc762e; }
+.data-edge--video { stroke: #7659cf; }
+.data-edge--audio { stroke: #cf2e79; }
 .react-flow__edge.selected .data-edge { stroke: var(--primary); stroke-width: 2.5; }
 .react-flow__connection-path { stroke: var(--primary); stroke-width: 2; stroke-dasharray: 5 4; }
 
@@ -380,7 +403,6 @@
 
 @media (max-width: 760px) {
   .canvas-stage > .react-flow { width: 100%; }
-  .canvas-stage > .react-flow { margin-left: 0; }
   .topbar { inset: 12px 12px auto; grid-template-columns: 1fr auto; }
   .brand-mark { width: 40px; padding: 4px; }
   .brand-mark div, .project-title, .avatars { display: none; }

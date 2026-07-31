@@ -8,21 +8,30 @@ const nodes: CreativeNode[] = [
   { id: "file", type: "file", position: { x: 0, y: 0 }, data: { nodeType: "file", role: "asset", title: "File" } },
   { id: "text", type: "text", position: { x: 0, y: 0 }, data: { nodeType: "text", role: "generation", generationKind: "text", title: "Text" } },
   { id: "text-2", type: "text", position: { x: 0, y: 0 }, data: { nodeType: "text", role: "generation", generationKind: "text", title: "Text 2" } },
-  { id: "image-asset", type: "image", position: { x: 0, y: 0 }, data: { nodeType: "image", role: "asset", title: "Image asset" } },
+  { id: "image-asset", type: "image", position: { x: 0, y: 0 }, data: { nodeType: "image", role: "generation", generationKind: "image", title: "Image" } },
   { id: "image", type: "image", position: { x: 0, y: 0 }, data: { nodeType: "image", role: "generation", generationKind: "image", title: "Image" } },
+  { id: "video", type: "video", position: { x: 0, y: 0 }, data: { nodeType: "video", role: "generation", generationKind: "video", title: "Video" } },
+  { id: "audio", type: "audio", position: { x: 0, y: 0 }, data: { nodeType: "audio", role: "generation", generationKind: "audio", title: "Audio" } },
   { id: "group", type: "group", position: { x: 0, y: 0 }, data: { nodeType: "group", title: "Group" } },
 ];
 
-const connection = (source: string, target: string, targetHandle = "prompt"): Connection => ({
+const connection = (source: string, target: string, targetHandle = "text", sourceHandle = "text"): Connection => ({
   source,
   target,
-  sourceHandle: "output",
+  sourceHandle,
   targetHandle,
 });
 
 test("accepts data flow into compatible named inputs", () => {
-  assert.equal(isConnectionValid(connection("text", "image", "prompt"), nodes, []), true);
-  assert.equal(isConnectionValid(connection("image-asset", "image", "reference-image"), nodes, []), true);
+  assert.equal(isConnectionValid(connection("text", "image", "text"), nodes, []), true);
+  assert.equal(isConnectionValid(connection("image-asset", "image", "image", "image"), nodes, []), true);
+  assert.equal(isConnectionValid(connection("image-asset", "video", "starting-frame", "image"), nodes, []), true);
+  assert.equal(isConnectionValid(connection("audio", "video", "audio", "audio"), nodes, []), true);
+});
+
+test("keeps differently named image inputs independently connectable", () => {
+  const existing: CreativeEdge[] = [{ id: "start", ...connection("image-asset", "video", "starting-frame", "image"), data: { dataType: "image", inputName: "starting-frame" } }];
+  assert.equal(isConnectionValid(connection("image", "video", "reference-image", "image"), nodes, existing), true);
 });
 
 test("rejects self-connections and non-data group nodes", () => {
@@ -31,12 +40,12 @@ test("rejects self-connections and non-data group nodes", () => {
 });
 
 test("rejects duplicate and occupied named single-value inputs", () => {
-  const existing: CreativeEdge[] = [{ id: "edge", ...connection("text", "image"), data: { dataType: "text", inputName: "prompt" } }];
+  const existing: CreativeEdge[] = [{ id: "edge", ...connection("text", "image"), data: { dataType: "text", inputName: "text" } }];
   assert.equal(isConnectionValid(connection("text", "image"), nodes, existing), false);
   assert.equal(isConnectionValid(connection("file", "image"), nodes, existing), false);
 });
 
 test("rejects a connection that would create a cycle", () => {
-  const existing: CreativeEdge[] = [{ id: "edge", ...connection("text", "text-2"), data: { dataType: "text", inputName: "prompt" } }];
+  const existing: CreativeEdge[] = [{ id: "edge", ...connection("text", "text-2"), data: { dataType: "text", inputName: "text" } }];
   assert.equal(isConnectionValid(connection("text-2", "text"), nodes, existing), false);
 });
