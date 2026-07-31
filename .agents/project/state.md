@@ -19,7 +19,7 @@ Last verified: 2026-07-31
 - The canvas includes pan, zoom, fit-view, minimap, responsive controls, a seeded advertising workflow, and cycle/duplicate/type connection validation.
 - Connection validation has four focused unit tests covering accepted connections, duplicate edges, incompatible handles, and cycles.
 - The development runtime no longer calls a React Flow hook outside its provider, and the local-network development origin is configured.
-- A local demo agent action constructs a text-analysis step and image-generation step with named `prompt` and `reference-image` inputs.
+- The canvas starts empty. Its toolbar creates creative-brief assets, image assets, text-generation steps, and image-generation steps so the complete workflow can be assembled manually.
 - The selected-node inspector supports creative-brief editing, product-image upload, model and prompt editing, resolved-context inspection, deterministic local execution, immutable versions, and active-version selection.
 - Pure context resolution propagates the active upstream version and has focused unit coverage; the deterministic fake generator produces stable content across reruns while preserving distinct version IDs.
 - Type-check, lint, and test commands pass. The last full build passed before the current dev-server session.

@@ -1,16 +1,19 @@
-import type { CanvasNodeType } from "@larpius/contracts";
-import { NODE_TYPE_LABELS } from "@/features/canvas/canvas-constants";
+export type CanvasAddKind = "text-asset" | "image-asset" | "text-generation" | "image-generation";
 
-const icons: Record<CanvasNodeType, string> = { file: "↳", text: "T", image: "◇", group: "□" };
+const tools: Array<{ kind: CanvasAddKind; icon: string; label: string }> = [
+  { kind: "text-asset", icon: "T", label: "Brief" },
+  { kind: "image-asset", icon: "◇", label: "Image asset" },
+  { kind: "text-generation", icon: "✦", label: "Text generation" },
+  { kind: "image-generation", icon: "✦", label: "Image generation" },
+];
 
-export function CanvasToolbar({ onAdd, onBuildWorkflow }: { onAdd: (type: CanvasNodeType) => void; onBuildWorkflow: () => void }) {
+export function CanvasToolbar({ onAdd }: { onAdd: (kind: CanvasAddKind) => void }) {
   return <aside className="canvas-toolbar" aria-label="Add to canvas">
     <span className="toolbar-caption">ADD</span>
-    {(Object.keys(NODE_TYPE_LABELS) as CanvasNodeType[]).map((type) => (
-      <button key={type} onClick={() => onAdd(type)} title={`Add ${NODE_TYPE_LABELS[type]} node`}>
-        <span>{icons[type]}</span>{NODE_TYPE_LABELS[type]}
+    {tools.map((tool) => (
+      <button key={tool.kind} onClick={() => onAdd(tool.kind)} title={`Add ${tool.label} node`}>
+        <span>{tool.icon}</span>{tool.label}
       </button>
     ))}
-    <button className="agent-build" onClick={onBuildWorkflow} title="Ask the demo agent to build the workflow"><span>✦</span>Build workflow</button>
   </aside>;
 }
