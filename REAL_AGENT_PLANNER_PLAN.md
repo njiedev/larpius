@@ -8,7 +8,7 @@ A creative request is sent to a real text model and becomes a validated, unexecu
 
 1. `CanvasChat` owns request UI state, cancellation, and retryable errors.
 2. `CreativeCanvas` calls the server-only `/api/plan` route.
-3. The route calls the OpenAI Responses API with strict JSON Schema output.
+3. The route calls Anthropic's Messages API and forces a workflow-plan tool whose input follows the JSON Schema.
 4. `parseWorkflowPlan` independently validates the untrusted response, including IDs, bounds, ports, occupied inputs, and cycles.
 5. The client compiles the valid plan into React Flow nodes and edges. Uploaded images are added locally as finished image objects.
 
