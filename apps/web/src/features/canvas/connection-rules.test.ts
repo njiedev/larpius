@@ -24,6 +24,8 @@ const connection = (source: string, target: string, targetHandle = "text", sourc
 
 test("accepts data flow into compatible named inputs", () => {
   assert.equal(isConnectionValid(connection("text", "image", "text"), nodes, []), true);
+  assert.equal(isConnectionValid(connection("text", "video", "text"), nodes, []), true);
+  assert.equal(isConnectionValid(connection("text", "audio", "text"), nodes, []), true);
   assert.equal(isConnectionValid(connection("image-asset", "image", "image", "image"), nodes, []), true);
   assert.equal(isConnectionValid(connection("image-asset", "video", "starting-frame", "image"), nodes, []), true);
   assert.equal(isConnectionValid(connection("audio", "video", "audio", "audio"), nodes, []), true);
@@ -39,10 +41,10 @@ test("rejects self-connections and non-data group nodes", () => {
   assert.equal(isConnectionValid(connection("group", "image"), nodes, []), false);
 });
 
-test("rejects duplicate and occupied named single-value inputs", () => {
+test("allows multiple sources into one named input but rejects exact duplicates", () => {
   const existing: CreativeEdge[] = [{ id: "edge", ...connection("text", "image"), data: { dataType: "text", inputName: "text" } }];
+  assert.equal(isConnectionValid(connection("text-2", "image"), nodes, existing), true);
   assert.equal(isConnectionValid(connection("text", "image"), nodes, existing), false);
-  assert.equal(isConnectionValid(connection("file", "image"), nodes, existing), false);
 });
 
 test("rejects a connection that would create a cycle", () => {

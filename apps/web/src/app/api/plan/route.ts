@@ -8,8 +8,8 @@ const PLANNER_SYSTEM_PROMPT = `You plan concise, review-ready creative workflows
 Connection rules:
 - Every edge travels from a source OUTPUT handle to a target INPUT handle.
 - The source output media type and target input media type must match exactly.
-- Each target input accepts at most one edge.
-- Never create self-connections, duplicate edges, or cycles.
+- A named target input may accept multiple compatible edges so a model can receive several references or context sources at once.
+- Never create self-connections, exact duplicate edges, or cycles.
 - Text objects accept text, image, or video and output text.
 - Image objects accept text or image and output image.
 - Audio objects accept text and output audio. A score or narration therefore receives creative-direction text; it does not receive a video.
@@ -18,6 +18,7 @@ Connection rules:
 Valid multimodal example:
 direction.text -> score.text
 direction.text -> frame.text
+alternate-direction.text -> frame.text
 frame.image -> video.starting-frame
 score.audio -> video.audio
 
