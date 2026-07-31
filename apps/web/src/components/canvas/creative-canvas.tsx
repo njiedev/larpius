@@ -26,7 +26,7 @@ const createCanvasId = () => `${Date.now().toString(36)}-${Math.random().toStrin
 function CanvasWorkspace() {
   const [nodes, setNodes, onNodesChange] = useNodesState<CreativeNode>(INITIAL_NODES);
   const [edges, setEdges, onEdgesChange] = useEdgesState<CreativeEdge>(INITIAL_EDGES);
-  const [message, setMessage] = useState("Add nodes, then drag outputs into named inputs");
+  const [message, setMessage] = useState("Add nodes, then drag an output into a named input");
   const [selectedNodeId, setSelectedNodeId] = useState<string>();
   const validate = useCallback((connection: Connection | CreativeEdge) => isConnectionValid(connection, nodes, edges), [nodes, edges]);
   const onConnect = useCallback((connection: Connection) => {
@@ -42,12 +42,13 @@ function CanvasWorkspace() {
     const nodeType = kind.startsWith("text") ? "text" : "image";
     const generationKind = isGeneration ? nodeType : undefined;
     const count = nodes.filter((node) => node.data.role === (isGeneration ? "generation" : "asset") && node.data.nodeType === nodeType).length + 1;
+    const columnCount = nodes.filter((node) => node.data.role === (isGeneration ? "generation" : "asset")).length;
     const id = createCanvasId();
     const title = isGeneration ? `${nodeType === "text" ? "Text" : "Image"} generation ${count}` : nodeType === "text" ? `Creative brief ${count}` : `Image asset ${count}`;
     const node: CreativeNode = {
       id,
       type: nodeType,
-      position: { x: 150 + count * 35, y: 140 + nodes.length * 45 },
+      position: { x: isGeneration ? 520 : 100, y: 130 + columnCount * 260 },
       initialWidth: 250,
       initialHeight: isGeneration ? (nodeType === "image" ? 235 : 190) : (nodeType === "image" ? 189 : 141),
       data: {
@@ -84,7 +85,7 @@ function CanvasWorkspace() {
   const minimapColor = useMemo(() => (node: CreativeNode) => ({ file: "#d9a63b", text: "#5e80bd", image: "#df765e", group: "#d9d2c3" })[node.data.nodeType], []);
 
   return <CanvasShell>
-    <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={onConnect} onNodeClick={(_, node) => setSelectedNodeId(node.id)} onPaneClick={() => setSelectedNodeId(undefined)} isValidConnection={validate} fitView fitViewOptions={{ padding: 0.16 }} minZoom={0.35} maxZoom={1.8} deleteKeyCode={["Backspace", "Delete"]} proOptions={{ hideAttribution: true }}>
+    <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={onConnect} onConnectStart={(_, params) => setMessage(params.handleType === "source" ? "Now drag to a compatible named input" : "Now drag to an upstream output")} onConnectEnd={() => setMessage("Drag between an output and a compatible named input")} onNodeClick={(_, node) => setSelectedNodeId(node.id)} onPaneClick={() => setSelectedNodeId(undefined)} isValidConnection={validate} connectionRadius={48} fitView fitViewOptions={{ padding: 0.16 }} minZoom={0.35} maxZoom={1.8} deleteKeyCode={["Backspace", "Delete"]} proOptions={{ hideAttribution: true }}>
       <Background variant={BackgroundVariant.Dots} gap={23} size={1.25} color="#b9b1a2" />
       <Controls position="bottom-left" showInteractive={false} />
       <MiniMap position="bottom-right" pannable zoomable nodeColor={minimapColor} maskColor="rgba(244,240,231,.72)" />
