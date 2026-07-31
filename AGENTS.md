@@ -4,7 +4,7 @@
 
 This is a hackathon-style recreation of a focused Melius vertical slice, built as a technically honest demonstration for the Melius CEO. Its purpose is to demonstrate practical understanding of Melius's named engineering stack and its agentic creative-workflow business logic through a polished, working system.
 
-The first convincing version lets a user upload a product image and brand guide, then ask an agent to construct and execute a three-concept advertising workflow on a collaborative node canvas.
+The first convincing version lets a user provide a product image and creative brief, then inspect, edit, and execute the agent-created text-analysis and image-generation steps on a node canvas.
 
 ## Working map
 
@@ -37,6 +37,7 @@ Read only the context relevant to the current task. Treat code, tests, and expli
 - Optimize for a smooth, locally runnable vertical slice through the real target stack.
 - Prefer demo reliability over production hardening.
 - Prefer observable product behavior over disconnected infrastructure demonstrations.
+- Never run `pnpm build` while `pnpm dev` is active; both write to `apps/web/.next` and can destabilize the Next.js development server.
 - Keep confirmed Melius behavior separate from architectural inference.
 - Do not copy Melius branding, proprietary assets, or product identity into the result.
 

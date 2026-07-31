@@ -30,6 +30,15 @@ Record only choices with meaningful consequences. Routine implementation choices
 
 ## Implemented decisions
 
+### 2026-07-31 — Narrow the first workflow around visible agent execution
+
+- Context: The original three-concept collaborative demonstration included substantial canvas, collaboration, retrieval, trace, and evaluation work before proving the central product interaction.
+- Choice: Supersede the initial three-concept scope with one product image, one creative brief, one visible text-analysis step, and one visible image-generation step. Prioritize named inputs, editable model prompts, resolved context, reruns, immutable versions, and downstream propagation; layer real providers, Temporal, persistence, collaboration, retrieval, and advanced observability afterward.
+- Why: The user explicitly prioritized reaching a working creative workflow as quickly as possible and clarified that the product's important behavior is making an agent's plan visible, editable, and executable at the node level.
+- Alternatives considered: Continue with the original three-concept collaborative workflow and its supporting infrastructure before implementing execution.
+- Consequences: Grouping, undo/redo, multi-concept fan-out, two-client collaboration, semantic retrieval, agent region claiming, rich traces, and evaluations are no longer prerequisites for the first executable increment. The existing first-convincing-workflow decision remains as superseded history.
+- Evidence: User direction and the supplied Melius onboarding transcript
+
 ### 2026-07-31 — Canvas and durable state ownership
 
 - Context: The interactive canvas needed a state boundary that would remain coherent when local React state is replaced by collaborative state.
@@ -45,7 +54,7 @@ Record only choices with meaningful consequences. Routine implementation choices
 - Choice: Use `@xyflow/react` as the interaction engine with controlled application state and custom Larpius nodes, edges, and validation.
 - Why: It provides the interaction primitives while keeping product schemas and the hand-drawn visual language application-owned.
 - Alternatives considered: Build pan, zoom, selection, and edge routing directly.
-- Consequences: React Flow types remain frontend-only; shared contracts describe product data independently of the rendering library.
+- Consequences: React Flow remains the canvas interaction layer and its types remain frontend-only; shared contracts and application-owned domain code independently describe context resolution, execution, versions, and agent planning.
 - Evidence: `apps/web/src/components/canvas/creative-canvas.tsx`
 
 ### 2026-07-31 — Excalidraw-inspired visual direction

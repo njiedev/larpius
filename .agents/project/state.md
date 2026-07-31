@@ -17,11 +17,16 @@ Last verified: 2026-07-31
 - The web application presents a full-screen React Flow creative canvas with Excalidraw-style neutral chrome, white floating islands, violet interaction states, and responsive desktop/mobile toolbars.
 - File, text, image, and group nodes can be selected, dragged, created from a toolbar, deleted, and connected through typed handles.
 - The canvas includes pan, zoom, fit-view, minimap, responsive controls, a seeded advertising workflow, and cycle/duplicate/type connection validation.
-- Build, type-check, lint, and test commands pass.
+- Connection validation has four focused unit tests covering accepted connections, duplicate edges, incompatible handles, and cycles.
+- The development runtime no longer calls a React Flow hook outside its provider, and the local-network development origin is configured.
+- A local demo agent action constructs a text-analysis step and image-generation step with named `prompt` and `reference-image` inputs.
+- The selected-node inspector supports creative-brief editing, product-image upload, model and prompt editing, resolved-context inspection, deterministic local execution, immutable versions, and active-version selection.
+- Pure context resolution propagates the active upstream version and has focused unit coverage; the deterministic fake generator produces stable content across reruns while preserving distinct version IDs.
+- Type-check, lint, and test commands pass. The last full build passed before the current dev-server session.
 
 ## In progress
 
-- Local authoring behavior such as inline editing, file drops, grouping, duplication, and undo/redo is not implemented yet.
+- The executable workflow remains browser-local and uses deterministic fake generation rather than the API, Temporal, or real model providers.
 
 ## Known problems
 
@@ -29,16 +34,19 @@ Last verified: 2026-07-31
 - The Temporal worker has a scaffold workflow but no generation activities.
 - Yjs is running, but the web application does not connect to it yet.
 - No model provider or semantic asset search is configured.
+- Canvas state exists only in browser memory and is lost on refresh.
+- The current generic input handle allows seeded edges that interactive duplicate-target validation would reject; named inputs must replace that contradictory model.
+- Running `pnpm build` while `pnpm dev` is active can corrupt or race the shared `apps/web/.next` output and trigger Turbopack panics and repeated browser refreshes.
 
 ## Next checkpoint
 
-Add local canvas authoring behavior: inline node editing, file drops and previews, grouping, duplication, and undo/redo.
+Connect the proven workflow boundary to the NestJS API and Temporal while preserving the local node, input-resolution, and version semantics.
 
 ## Verification
 
 - `pnpm build` — all workspace packages built successfully on 2026-07-31.
 - `pnpm typecheck` — all seven workspace packages passed on 2026-07-31.
 - `pnpm lint` — all seven workspace packages passed on 2026-07-31.
-- `pnpm test` — the NestJS health test passed and scaffold packages reported no failures on 2026-07-31.
+- `pnpm test` — the NestJS health test plus seven web tests for connection rules, context resolution, and deterministic generation passed; scaffold packages reported no failures on 2026-07-31.
 - `docker compose ps` — PostgreSQL was healthy and Temporal plus Temporal UI were running on 2026-07-31.
 - `curl http://localhost:4000/health` — returned `{\"service\":\"api\",\"status\":\"ok\"}` on 2026-07-31.

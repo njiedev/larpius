@@ -4,15 +4,15 @@
 
 Build a hackathon-style project that demonstrates understanding of Melius's engineering stack and core business logic.
 
-The project recreates a focused agentic creative-workflow canvas rather than attempting to duplicate the entire Melius product. It should show how users and agents collaboratively construct node-based media workflows, execute model generations, manage versioned results, and retrieve creative assets.
+The project recreates a focused agentic creative-workflow canvas rather than attempting to duplicate the entire Melius product. Its central thesis is that an agent's creative plan becomes visible, editable, and executable: generative steps are nodes, edges carry named context between them, and users can steer individual steps without re-briefing the whole workflow.
 
 The intended outcome is a convincing live demonstration to the Melius CEO and evidence of readiness for the Melius engineering internship.
 
 ## Intended interaction
 
-A user uploads a product image and brand guide to a shared canvas and asks an agent to create three advertising concepts.
+A user provides a product image and creative brief, then asks an agent to produce an advertising image.
 
-The agent visibly claims a canvas region, retrieves relevant assets, creates and connects workflow nodes, starts durable generation runs, and presents versioned results. The user can inspect the workflow, observe progress, compare results, rerun an individual node, and select an active version.
+The agent exposes a text-analysis step and an image-generation step, including the selected model and editable prompt, and connects the supplied assets through named inputs. The user can inspect resolved context, edit or disconnect an input, rerun one node, preserve earlier outputs as immutable versions, and propagate the selected result downstream.
 
 ## Project shape
 
@@ -33,7 +33,7 @@ The agent visibly claims a canvas region, retrieves relevant assets, creates and
 - Agent and model orchestration
 - Traces and evaluations
 
-Yjs is selected for CRDT collaboration. The specific model providers, semantic-search setup, media storage, and final CRDT/PostgreSQL ownership boundary remain undecided.
+Yjs is selected for collaboratively editable canvas state. PostgreSQL will own assets, runs, versions, and model outputs while persisting Yjs updates or snapshots without dual-writing individual node fields. The specific model providers, semantic-search setup, and media storage remain undecided.
 
 ## Constraints
 
@@ -65,12 +65,10 @@ Yjs is selected for CRDT collaboration. The specific model providers, semantic-s
 - `ARCHITECTURE_ASSESSMENT.md` separates confirmed Melius behavior from inferred architecture.
 - `INTERNSHIP_BRIEF.md` records the role, stack, product thesis, and candidate signals.
 - Melius public documentation is linked from `ARCHITECTURE_ASSESSMENT.md`.
-- No application code exists yet.
+- A pnpm/Turborepo application scaffold and local React Flow canvas are implemented.
 
 ## Open questions
 
-- Which canvas fields should Yjs own, and how should durable Yjs state be persisted?
 - Which text and image providers should power the first real generation?
 - Where should uploaded and generated media be stored?
-- Should Turbopuffer be used in the first convincing version or added immediately afterward?
-- What is the simplest reliable local process and Docker Compose topology?
+- When should real-time collaboration and semantic asset retrieval be layered onto the executable local workflow?
