@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseWorkflowPlan } from "./workflow-plan";
+import { parseWorkflowPlan, parseWorkflowPlanWithRepair } from "./workflow-plan";
 
 const valid = { notes: ["Create direction, then a key frame."], nodes: [
   { id: "direction", kind: "text", title: "Direction", prompt: "Write a visual direction.", model: "text-model" },
@@ -17,3 +17,23 @@ test("rejects cycles", () => assert.throws(() => parseWorkflowPlan({ notes: ["Lo
   { sourceNodeId: "one", sourceHandle: "text", targetNodeId: "two", targetHandle: "text" },
   { sourceNodeId: "two", sourceHandle: "text", targetNodeId: "one", targetHandle: "text" },
 ] }), /circular/));
+
+test("does not repair an already valid plan", async () => {
+  let repairs = 0;
+  const result = await parseWorkflowPlanWithRepair(valid, async () => { repairs += 1; return valid; });
+  assert.equal(repairs, 0);
+  assert.equal(result.repaired, false);
+});
+
+test("repairs an invalid plan exactly once", async () => {
+  let repairs = 0;
+  const invalid = { ...valid, edges: [{ sourceNodeId: "frame", sourceHandle: "image", targetNodeId: "direction", targetHandle: "text" }] };
+  const result = await parseWorkflowPlanWithRepair(invalid, async (_plan, error) => {
+    repairs += 1;
+    assert.match(error, /incompatible/);
+    return valid;
+  });
+  assert.equal(repairs, 1);
+  assert.equal(result.repaired, true);
+  assert.deepEqual(result.plan, valid);
+});
