@@ -9,6 +9,7 @@ import { createFakeVersion } from "@/features/canvas/fake-generation";
 import { isConnectionValid } from "@/features/canvas/connection-rules";
 import { parseWorkflowPlan } from "@/features/planner/workflow-plan";
 import { INITIAL_EDGES, INITIAL_NODES } from "@/features/canvas/seed-canvas";
+import { createWorkflowGroupLayout } from "@/features/canvas/workflow-group-layout";
 import type { CreativeEdge, CreativeNode } from "@/features/canvas/canvas-types";
 import { CanvasShell } from "./canvas-shell";
 import { CanvasActionsContext } from "./canvas-actions";
@@ -85,10 +86,14 @@ function CanvasWorkspace() {
     const result = await response.json() as WorkflowPlan | { error?: string };
     if (!response.ok) throw new Error("error" in result && result.error ? result.error : "The agent could not plan this workflow.");
     const plan = parseWorkflowPlan(result);
+    const groupId = createCanvasId();
     const idByPlanId = new Map(plan.nodes.map((node) => [node.id, createCanvasId()]));
     const attachmentId = brief.image ? createCanvasId() : undefined;
-    const plannedNodes: CreativeNode[] = plan.nodes.map((node, index) => ({ id: idByPlanId.get(node.id)!, type: node.kind, position: { x: 360 + (index % 3) * 360, y: 160 + Math.floor(index / 3) * 520 }, initialWidth: 310, initialHeight: node.kind === "video" ? 480 : node.kind === "image" ? 430 : 360, data: { nodeType: node.kind, role: "generation", generationKind: node.kind, title: node.title, status: "idle", prompt: node.prompt, model: node.model, versions: [] } }));
-    if (brief.image && attachmentId) plannedNodes.push({ id: attachmentId, type: "image", position: { x: 360 + (plan.nodes.length % 3) * 360, y: 160 + Math.floor(plan.nodes.length / 3) * 520 }, initialWidth: 310, initialHeight: 430, data: { nodeType: "image", role: "generation", generationKind: "image", title: "Product reference", status: "finished", prompt: "Use this uploaded image as visual reference.", model: "uploaded", previewUrl: brief.image.dataUrl, filename: brief.image.name, versions: [] } });
+    const memberCount = plan.nodes.length + (brief.image ? 1 : 0);
+    const layout = createWorkflowGroupLayout(memberCount);
+    const groupNode: CreativeNode = { id: groupId, type: "group", position: { x: 320, y: 100 }, initialWidth: layout.width, initialHeight: layout.height, style: { width: layout.width, height: layout.height }, data: { nodeType: "group", role: "group", title: "Agent workflow", text: `${memberCount} object${memberCount === 1 ? "" : "s"}`, status: "idle" } };
+    const plannedNodes: CreativeNode[] = plan.nodes.map((node, index) => ({ id: idByPlanId.get(node.id)!, type: node.kind, parentId: groupId, extent: "parent", position: layout.childPosition(index), initialWidth: 310, initialHeight: node.kind === "video" ? 480 : node.kind === "image" ? 430 : 360, data: { nodeType: node.kind, role: "generation", generationKind: node.kind, title: node.title, status: "idle", prompt: node.prompt, model: node.model, versions: [] } }));
+    if (brief.image && attachmentId) plannedNodes.push({ id: attachmentId, type: "image", parentId: groupId, extent: "parent", position: layout.childPosition(plan.nodes.length), initialWidth: 310, initialHeight: 430, data: { nodeType: "image", role: "generation", generationKind: "image", title: "Product reference", status: "finished", prompt: "Use this uploaded image as visual reference.", model: "uploaded", previewUrl: brief.image.dataUrl, filename: brief.image.name, versions: [] } });
     const plannedEdges: CreativeEdge[] = plan.edges.map((edge) => {
       const source = plan.nodes.find((node) => node.id === edge.sourceNodeId)!;
       return { id: createCanvasId(), source: idByPlanId.get(edge.sourceNodeId)!, sourceHandle: edge.sourceHandle, target: idByPlanId.get(edge.targetNodeId)!, targetHandle: edge.targetHandle, type: "dataFlow", markerEnd: { type: MarkerType.ArrowClosed }, data: { dataType: getNodeOutputType({ generationKind: source.kind }, edge.sourceHandle) ?? "text", inputName: edge.targetHandle } };
@@ -97,7 +102,7 @@ function CanvasWorkspace() {
       const target = plan.nodes.find((node) => node.kind === "image" && !plan.edges.some((edge) => edge.targetNodeId === node.id && edge.targetHandle === "image"));
       if (target) plannedEdges.push({ id: createCanvasId(), source: attachmentId, sourceHandle: "image", target: idByPlanId.get(target.id)!, targetHandle: "image", type: "dataFlow", markerEnd: { type: MarkerType.ArrowClosed }, data: { dataType: "image", inputName: "image" } });
     }
-    setNodes(plannedNodes);
+    setNodes([groupNode, ...plannedNodes]);
     setEdges(plannedEdges);
     setNotes([...plan.notes, ...(brief.image ? ["Your uploaded image is available as visual reference."] : [])]);
     setStarted(true);
