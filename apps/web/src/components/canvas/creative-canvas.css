@@ -206,17 +206,27 @@
 .image-preview i:nth-of-type(3) { height: 31px; }
 .image-preview--asset { width: 100%; object-fit: cover; }
 
-.node-input { position: absolute; left: 0; z-index: 2; color: var(--muted); font-size: 8px; transform: translateY(-50%); }
-.node-input .sketch-handle { top: 0 !important; transform: translate(-50%, -50%); }
-.node-input span { display: block; margin-left: 8px; padding: 2px 4px; background: rgba(255,255,255,.88); border-radius: 3px; }
+.node-input, .node-output { position: absolute; z-index: 3; color: var(--muted); font-size: 9px; }
+.node-input { left: 0; transform: translateY(-50%); }
+.node-output { top: 50%; right: 0; transform: translateY(-50%); }
+.node-input .sketch-handle, .node-output .sketch-handle { top: 50% !important; }
+.node-input .sketch-handle { left: 0 !important; transform: translate(-50%, -50%); }
+.node-output .sketch-handle { right: 0 !important; transform: translate(50%, -50%); }
+.node-input span, .node-output span { display: block; padding: 4px 6px; background: rgba(255,255,255,.94); border: 1px solid var(--border); border-radius: 5px; }
+.node-input span { margin-left: 10px; }
+.node-output span { margin-right: 10px; }
 
 .sketch-handle {
-  width: 10px !important;
-  height: 10px !important;
+  width: 18px !important;
+  height: 18px !important;
   background: white !important;
-  border: 2px solid var(--primary) !important;
+  border: 3px solid var(--primary) !important;
+  box-shadow: 0 0 0 5px rgba(105, 101, 219, .12);
+  transition: background .12s, box-shadow .12s, transform .12s;
 }
-.sketch-handle:hover { background: var(--primary) !important; transform: scale(1.2); }
+.sketch-handle::after { content: ""; position: absolute; inset: -12px; border-radius: 50%; }
+.sketch-handle:hover, .sketch-handle.connectingfrom, .sketch-handle.connectingto { background: var(--primary) !important; box-shadow: 0 0 0 9px rgba(105, 101, 219, .2); }
+.sketch-handle.valid { background: #2f9e44 !important; border-color: #2f9e44 !important; box-shadow: 0 0 0 9px rgba(47, 158, 68, .18); }
 .sketch-group {
   position: relative;
   width: 100%;
