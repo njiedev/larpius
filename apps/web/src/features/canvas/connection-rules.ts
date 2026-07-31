@@ -10,9 +10,9 @@ export function isConnectionValid(connection: Connection | CreativeEdge, nodes: 
   const target = nodes.find((node) => node.id === connection.target);
   if (!source || !target) return false;
 
-  const outputType = getNodeOutputType(source.data);
+  const outputType = getNodeOutputType(source.data, connection.sourceHandle);
   const inputSpec = getInputSpec(target.data, connection.targetHandle);
-  if (!outputType || !inputSpec || !(inputSpec.accepts as readonly string[]).includes(outputType)) return false;
+  if (!outputType || !inputSpec || inputSpec.dataType !== outputType) return false;
   if (edges.some((edge) => edge.target === target.id && edge.targetHandle === connection.targetHandle)) return false;
 
   const adjacency = new Map<string, string[]>();

@@ -1,8 +1,10 @@
-export type CanvasAddKind = "text" | "image";
+export type CanvasAddKind = "text" | "image" | "video" | "audio";
 
 const tools: Array<{ kind: CanvasAddKind; icon: string; label: string }> = [
   { kind: "text", icon: "T", label: "Text" },
   { kind: "image", icon: "◇", label: "Image" },
+  { kind: "video", icon: "▶", label: "Video" },
+  { kind: "audio", icon: "♫", label: "Audio" },
 ];
 
 export function CanvasToolbar({ onAdd }: { onAdd: (kind: CanvasAddKind) => void }) {

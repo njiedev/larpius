@@ -30,6 +30,15 @@ Record only choices with meaningful consequences. Routine implementation choices
 
 ## Implemented decisions
 
+### 2026-07-31 — Use media-typed ports as the canvas contract
+
+- Context: Direct product observation showed that creative objects accept multiple media-specific inputs and that a video object can emit more than one kind of result.
+- Choice: Treat text, image, video, and audio as first-class data types. Inputs live on the left, outputs on the right, and connection validity is determined by the specific source and target handles. Text accepts text/image/video; image accepts text/image; video accepts text, starting frame, last frame, reference image, video, and audio and emits video, last frame, and audio; audio accepts text and emits audio.
+- Why: The user supplied the observed node contract and asked for the canvas objects to reflect it before connecting a real agent.
+- Alternatives considered: Keep one generic output per object or model each output as a separate node.
+- Consequences: Edges must retain source and target handle IDs, context resolution must select the requested output from a multi-output version, and future model adapters can declare which subset of the shared modality contract they support.
+- Evidence: User-provided Melius screenshot and implemented canvas tests
+
 ### 2026-07-31 — Unify assets and generators as creative objects
 
 - Context: Direct product observation showed that Melius presents media as objects that both display an output and expose a generator, rather than separating passive asset cards from generation cards.

@@ -4,17 +4,17 @@
 
 A user opens a chat-first locally running application, optionally attaches a product image, and asks an agent to produce an advertising image.
 
-The agent explains its plan, then creates unexecuted text and image objects. Each object exposes its output preview above its model, editable prompt, connected context, and Generate action. Named, typed edges pass text into prompt inputs and images into reference-image inputs.
+The agent explains its plan, then creates unexecuted creative objects. Each object exposes its output preview above its model, editable prompt, connected context, and Generate action. Text and image are the first real generation path; video and audio objects exercise the same typed workflow with deterministic demo output. Named, typed edges pass the selected media output into compatible inputs.
 
 The user edits or disconnects an input, sees the resolved context change, and reruns the affected node. Each run creates an immutable output version, and the active version is what downstream nodes resolve. The first increment may use a deterministic fake generator; the same workflow is then connected to the API, Temporal, and real model providers.
 
 ## Required capabilities
 
 - A user can begin with a conversational creative request and optional image attachment.
-- Text and image use one unified creative-object model rather than separate asset and generator categories.
+- Text, image, video, and audio use one unified creative-object model rather than separate asset and generator categories.
 - The agent creates visible but unexecuted objects and explains its plan before the user generates them.
 - Nodes can be positioned, selected, edited, deleted, and connected.
-- Connections represent named, typed inputs such as `prompt` and `reference-image`.
+- Connections represent named, typed inputs and outputs, including video last-frame and audio outputs.
 - A pure, tested resolver determines the context a generation node receives from its connected inputs and their active versions.
 - An agent can create and connect the text-analysis and image-generation steps for the demonstrated request.
 - Every generative node exposes its selected model and editable prompt.
@@ -27,7 +27,7 @@ The user edits or disconnects an input, sees the resolved context change, and re
 
 ## Explicitly deferred
 
-- Video and audio generation
+- Real video and audio model generation (their canvas objects and deterministic demo outputs are included)
 - Timeline editing
 - Three-concept fan-out
 - Grouping, duplication, and undo/redo
