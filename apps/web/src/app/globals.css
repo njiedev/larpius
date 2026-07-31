@@ -1,24 +1,28 @@
 @import "@xyflow/react/dist/style.css";
 
 :root {
-  --paper: #f4f0e7;
-  --paper-bright: #fffdf7;
-  --ink: #25231f;
-  --muted: #716d64;
-  --blue: #5e80bd;
-  --coral: #df765e;
-  --ochre: #d9a63b;
-  --green: #79a986;
-  --line: #2e2b26;
-  --font-ui: var(--font-geist-sans), Arial, sans-serif;
-  --font-note: var(--font-geist-mono), monospace;
+  --canvas: #f6f6f9;
+  --island: #ffffff;
+  --surface-high: #f1f0ff;
+  --border: #ebebeb;
+  --border-strong: #c5c5d0;
+  --ink: #1b1b1f;
+  --muted: #777680;
+  --primary: #6965db;
+  --primary-hover: #5753d0;
+  --primary-active: #4440bf;
+  --primary-light: #e3e2fe;
+  --selected-bg: #e0dfff;
+  --selected-ink: #030064;
+  --island-shadow: 0 0 1px rgba(0, 0, 0, .17), 0 0 3px rgba(0, 0, 0, .08), 0 7px 14px rgba(0, 0, 0, .05);
+  --font-ui: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 * { box-sizing: border-box; }
 html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
 body {
   color: var(--ink);
-  background: var(--paper);
+  background: var(--canvas);
   font-family: var(--font-ui);
   -webkit-font-smoothing: antialiased;
 }
