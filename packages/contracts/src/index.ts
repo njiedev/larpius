@@ -7,6 +7,17 @@ export type CanvasDataType = (typeof CANVAS_DATA_TYPES)[number];
 
 export type CanvasNodeStatus = 'idle' | 'queued' | 'running' | 'finished' | 'failed';
 
+export type CanvasNodeRole = 'asset' | 'generation' | 'group';
+export type GenerationKind = 'text' | 'image';
+
+export type CanvasNodeVersion = {
+  id: string;
+  createdAt: string;
+  outputType: CanvasDataType;
+  text?: string;
+  previewUrl?: string;
+};
+
 export type CanvasHandle = {
   id: string;
   direction: 'input' | 'output';
@@ -18,6 +29,8 @@ export type CanvasHandle = {
 export type CanvasNodeData = {
   title: string;
   nodeType: CanvasNodeType;
+  role?: CanvasNodeRole;
+  generationKind?: GenerationKind;
   status?: CanvasNodeStatus;
   text?: string;
   prompt?: string;
@@ -25,6 +38,9 @@ export type CanvasNodeData = {
   mediaType?: string;
   previewUrl?: string;
   accent?: string;
+  model?: string;
+  versions?: CanvasNodeVersion[];
+  activeVersionId?: string;
 };
 
 export type CanvasEdge = {
