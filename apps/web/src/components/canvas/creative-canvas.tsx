@@ -2,7 +2,7 @@
 
 import type { CanvasNodeData, WorkflowPlan } from "@larpius/contracts";
 import { addEdge, Background, BackgroundVariant, Controls, MarkerType, MiniMap, ReactFlow, ReactFlowProvider, useEdgesState, useNodesState, type Connection, type NodeTypes } from "@xyflow/react";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { getNodeOutputType } from "@/features/canvas/canvas-constants";
 import { resolveNodeInputs } from "@/features/canvas/context-resolver";
 import { createFakeVersion } from "@/features/canvas/fake-generation";
@@ -10,6 +10,7 @@ import { isConnectionValid } from "@/features/canvas/connection-rules";
 import { parseWorkflowPlan } from "@/features/planner/workflow-plan";
 import { INITIAL_EDGES, INITIAL_NODES } from "@/features/canvas/seed-canvas";
 import { createWorkflowGroupLayout } from "@/features/canvas/workflow-group-layout";
+import { createGroupExecutionBatches } from "@/features/canvas/group-execution";
 import type { CreativeEdge, CreativeNode } from "@/features/canvas/canvas-types";
 import { CanvasShell } from "./canvas-shell";
 import { CanvasActionsContext } from "./canvas-actions";
@@ -27,6 +28,7 @@ import "./creative-canvas.css";
 const nodeTypes: NodeTypes = { file: FileNode, text: TextNode, image: ImageNode, video: VideoNode, audio: AudioNode, group: GroupNode };
 const edgeTypes = { dataFlow: DataFlowEdge };
 const createCanvasId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+const wait = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 function CanvasWorkspace() {
   const [nodes, setNodes, onNodesChange] = useNodesState<CreativeNode>(INITIAL_NODES);
@@ -34,6 +36,7 @@ function CanvasWorkspace() {
   const [started, setStarted] = useState(false);
   const [notes, setNotes] = useState<string[]>([]);
   const [message, setMessage] = useState("Add nodes, then drag an output into a named input");
+  const runningGroups = useRef(new Set<string>());
   const validate = useCallback((connection: Connection | CreativeEdge) => isConnectionValid(connection, nodes, edges), [nodes, edges]);
   const onConnect = useCallback((connection: Connection) => {
     if (!isConnectionValid(connection, nodes, edges)) { setMessage("That connection would be incompatible, duplicated, or cyclic"); return; }
@@ -80,6 +83,46 @@ function CanvasWorkspace() {
     setNodes((current) => current.map((node) => node.id === nodeId ? { ...node, data: { ...node.data, status: "finished", versions: [...(node.data.versions ?? []), version], activeVersionId: version.id } } : node));
     setMessage(`${selectedNode.data.title} generated a new output`);
   }, [edges, nodes, setNodes]);
+  const runGroup = useCallback(async (groupId: string) => {
+    if (runningGroups.current.has(groupId)) return;
+    runningGroups.current.add(groupId);
+    let workingNodes = nodes;
+    try {
+      const batches = createGroupExecutionBatches(groupId, workingNodes, edges);
+      const taskIds = new Set(batches.flat());
+      setNodes((current) => current.map((node) => node.id === groupId ? { ...node, data: { ...node.data, status: "running" } } : taskIds.has(node.id) ? { ...node, data: { ...node.data, status: "queued" } } : node));
+      setMessage(`Running ${taskIds.size} workflow objects`);
+
+      for (const batch of batches) {
+        const batchIds = new Set(batch);
+        setNodes((current) => current.map((node) => batchIds.has(node.id) ? { ...node, data: { ...node.data, status: "running" } } : node));
+        await wait(300);
+        const createdAt = new Date().toISOString();
+        const versions = new Map(batch.flatMap((nodeId) => {
+          const node = workingNodes.find((candidate) => candidate.id === nodeId);
+          if (!node?.data.generationKind) return [];
+          return [[nodeId, createFakeVersion(node.data.generationKind, node.data.prompt ?? "", resolveNodeInputs(nodeId, workingNodes, edges), createdAt)] as const];
+        }));
+        workingNodes = workingNodes.map((node) => {
+          const version = versions.get(node.id);
+          return version ? { ...node, data: { ...node.data, status: "finished" as const, versions: [...(node.data.versions ?? []), version], activeVersionId: version.id } } : node;
+        });
+        setNodes((current) => current.map((node) => {
+          const version = versions.get(node.id);
+          return version ? { ...node, data: { ...node.data, status: "finished", versions: [...(node.data.versions ?? []), version], activeVersionId: version.id } } : node;
+        }));
+        await wait(180);
+      }
+
+      setNodes((current) => current.map((node) => node.id === groupId ? { ...node, data: { ...node.data, status: "finished" } } : node));
+      setMessage("Workflow finished — every object has a fresh output");
+    } catch (error) {
+      setNodes((current) => current.map((node) => node.id === groupId || (node.parentId === groupId && (node.data.status === "queued" || node.data.status === "running")) ? { ...node, data: { ...node.data, status: "failed" } } : node));
+      setMessage(error instanceof Error ? error.message : "Workflow execution failed");
+    } finally {
+      runningGroups.current.delete(groupId);
+    }
+  }, [edges, nodes, setNodes]);
 
   const planWorkflow = useCallback(async (brief: ChatBrief, signal: AbortSignal) => {
     const response = await fetch("/api/plan", { method: "POST", signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: brief.prompt, attachment: brief.image ? { name: brief.image.name, mediaType: "image" } : undefined }) });
@@ -93,7 +136,7 @@ function CanvasWorkspace() {
     const layout = createWorkflowGroupLayout(memberCount);
     const groupNode: CreativeNode = { id: groupId, type: "group", position: { x: 320, y: 100 }, initialWidth: layout.width, initialHeight: layout.height, style: { width: layout.width, height: layout.height }, data: { nodeType: "group", role: "group", title: "Agent workflow", text: `${memberCount} object${memberCount === 1 ? "" : "s"}`, status: "idle" } };
     const plannedNodes: CreativeNode[] = plan.nodes.map((node, index) => ({ id: idByPlanId.get(node.id)!, type: node.kind, parentId: groupId, extent: "parent", position: layout.childPosition(index), initialWidth: 310, initialHeight: node.kind === "video" ? 480 : node.kind === "image" ? 430 : 360, data: { nodeType: node.kind, role: "generation", generationKind: node.kind, title: node.title, status: "idle", prompt: node.prompt, model: node.model, versions: [] } }));
-    if (brief.image && attachmentId) plannedNodes.push({ id: attachmentId, type: "image", parentId: groupId, extent: "parent", position: layout.childPosition(plan.nodes.length), initialWidth: 310, initialHeight: 430, data: { nodeType: "image", role: "generation", generationKind: "image", title: "Product reference", status: "finished", prompt: "Use this uploaded image as visual reference.", model: "uploaded", previewUrl: brief.image.dataUrl, filename: brief.image.name, versions: [] } });
+    if (brief.image && attachmentId) plannedNodes.push({ id: attachmentId, type: "image", parentId: groupId, extent: "parent", position: layout.childPosition(plan.nodes.length), initialWidth: 310, initialHeight: 430, data: { nodeType: "image", role: "asset", generationKind: "image", title: "Product reference", status: "finished", prompt: "Use this uploaded image as visual reference.", model: "uploaded", previewUrl: brief.image.dataUrl, filename: brief.image.name, versions: [] } });
     const plannedEdges: CreativeEdge[] = plan.edges.map((edge) => {
       const source = plan.nodes.find((node) => node.id === edge.sourceNodeId)!;
       return { id: createCanvasId(), source: idByPlanId.get(edge.sourceNodeId)!, sourceHandle: edge.sourceHandle, target: idByPlanId.get(edge.targetNodeId)!, targetHandle: edge.targetHandle, type: "dataFlow", markerEnd: { type: MarkerType.ArrowClosed }, data: { dataType: getNodeOutputType({ generationKind: source.kind }, edge.sourceHandle) ?? "text", inputName: edge.targetHandle } };
@@ -114,7 +157,7 @@ function CanvasWorkspace() {
   if (!started) return <CanvasChat onSubmit={planWorkflow} />;
 
   return <CanvasShell>
-    <CanvasActionsContext.Provider value={{ inputsFor, updateNode, runNode }}>
+    <CanvasActionsContext.Provider value={{ inputsFor, updateNode, runNode, runGroup }}>
     <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={onConnect} onConnectStart={(_, params) => setMessage(params.handleType === "source" ? "Now drag to a compatible named input" : "Now drag to an upstream output")} onConnectEnd={() => setMessage("Drag between an output and a compatible named input")} isValidConnection={validate} connectionRadius={48} defaultViewport={{ x: 40, y: 0, zoom: 0.85 }} minZoom={0.3} maxZoom={1.8} deleteKeyCode={["Backspace", "Delete"]} proOptions={{ hideAttribution: true }}>
       <Background variant={BackgroundVariant.Dots} gap={23} size={1.25} color="#b9b1a2" />
       <Controls position="bottom-left" showInteractive={false} />

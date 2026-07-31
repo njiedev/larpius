@@ -6,6 +6,7 @@ type CanvasActions = {
   inputsFor: (nodeId: string) => ResolvedInput[];
   updateNode: (nodeId: string, patch: Partial<CanvasNodeData>) => void;
   runNode: (nodeId: string) => void;
+  runGroup: (groupId: string) => Promise<void>;
 };
 
 export const CanvasActionsContext = createContext<CanvasActions | undefined>(undefined);

@@ -163,6 +163,7 @@
 .object-prompt:focus { outline: 2px solid var(--primary-light); border-color: var(--primary); }
 .object-generate { width: 100%; margin-top: 10px; padding: 9px; color: white; background: var(--primary); border: 1.5px solid var(--ink); border-radius: 4px 7px 5px 6px; font-family: var(--font-doodle); font-size: 12px; font-weight: 600; cursor: pointer; }
 .object-generate:hover { background: var(--primary-hover); }
+.object-generate:disabled { cursor: wait; opacity: .58; }
 .status-dot { width: 8px; height: 8px; border-radius: 50%; }
 .status-dot--finished { background: #2f9e44; }
 .status-dot--queued { background: #f08c00; }
@@ -243,7 +244,9 @@
 .sketch-group small { color: var(--muted); font-size: 9px; }
 .sketch-group__toolbar { position: absolute; top: -43px; right: 12px; padding: 5px; background: var(--island); border: 1.5px solid var(--ink); border-radius: 6px 8px 5px 7px; box-shadow: var(--island-shadow); }
 .sketch-group__toolbar button { width: 28px; height: 26px; display: grid; place-items: center; color: var(--ink); background: white; border: 0; border-radius: 4px; font-family: var(--font-doodle); font-size: 17px; }
-.sketch-group__toolbar button:disabled { cursor: not-allowed; opacity: .45; }
+.sketch-group__toolbar button:not(:disabled) { cursor: pointer; }
+.sketch-group__toolbar button:not(:disabled):hover { background: var(--surface-high); }
+.sketch-group__toolbar button:disabled { cursor: wait; opacity: .45; }
 .react-flow__node.selected .sketch-group { box-shadow: 0 0 0 2px white, 0 0 0 4px var(--ink); }
 
 .data-edge { stroke: #777680; stroke-width: 1.7; stroke-dasharray: 6 4; }
