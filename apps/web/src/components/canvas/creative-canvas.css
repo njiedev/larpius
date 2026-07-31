@@ -258,7 +258,7 @@
   letter-spacing: .6px;
 }
 .canvas-toolbar button {
-  width: 82px;
+  width: 122px;
   height: 40px;
   padding: 0 8px;
   display: flex;
@@ -285,9 +285,6 @@
   font-size: 11px;
   font-weight: 650;
 }
-.canvas-toolbar .agent-build { width: 116px; color: white; background: var(--primary); }
-.canvas-toolbar .agent-build:hover { background: var(--primary-hover); }
-.canvas-toolbar .agent-build span { color: white; background: rgba(255,255,255,.16); }
 .node-inspector {
   position: absolute;
   z-index: 12;
@@ -396,6 +393,5 @@
   .react-flow__minimap { display: none; }
   .react-flow__controls { margin: 12px 12px 70px !important; }
   .react-flow__controls-button { width: 36px !important; height: 36px !important; }
-  .canvas-toolbar .agent-build { width: 25%; }
   .node-inspector { top: 64px; right: 12px; width: min(280px, calc(100vw - 24px)); max-height: calc(100vh - 130px); }
 }
