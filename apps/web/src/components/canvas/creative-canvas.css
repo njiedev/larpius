@@ -146,11 +146,11 @@
 .sketch-node__body p { margin: 0; color: #5b5b66; font-size: 11px; line-height: 1.55; }
 .node-meta { display: block; margin-top: 9px; color: var(--muted); font-size: 9px; }
 .object-preview { position: relative; min-height: 118px; margin-bottom: 12px; overflow: hidden; background: var(--surface-high); border: 1px solid var(--border); border-radius: 6px; }
-.object-preview > p { padding: 18px 10px; text-align: center; }
+.object-preview > p { padding: 18px 10px; font-family: var(--font-doodle); text-align: center; }
 .object-preview--text.has-output > p { padding: 10px; color: var(--ink); text-align: left; }
 .object-preview--text > p { font-family: var(--font-doodle); font-size: 13px; }
 .object-preview--image { min-height: 168px; }
-.object-preview--image img, .object-preview--video img { display: block; width: 100%; height: 168px; object-fit: cover; }
+.object-preview--image img, .object-preview--video video { display: block; width: 100%; height: 168px; object-fit: cover; }
 .object-preview--video { min-height: 168px; background: #202126; }
 .object-preview--video > p { color: #c8c8cd; }
 .object-preview--video > b { position: absolute; inset: 50% auto auto 50%; display: grid; width: 38px; height: 38px; place-items: center; transform: translate(-50%, -50%); color: white; background: rgba(0,0,0,.55); border-radius: 50%; }
@@ -159,6 +159,10 @@
 .audio-wave i { width: 4px; display: block; background: #ec3f92; border-radius: 3px; opacity: .45; }
 .object-preview--audio.has-output .audio-wave i { opacity: 1; }
 .object-preview--audio > p { padding: 5px 10px 12px; }
+.object-preview--audio audio { width: calc(100% - 20px); margin: 42px 10px 0; }
+.surrogate-output { min-height: inherit; padding: 14px; color: var(--ink); background: var(--surface-high); font-family: var(--font-doodle); }
+.surrogate-output span { display: block; margin-bottom: 8px; color: var(--muted); font-size: 9px; letter-spacing: .7px; text-transform: uppercase; }
+.surrogate-output p { margin: 0; font-size: 12px; line-height: 1.45; text-align: left; }
 .object-prompt { width: 100%; min-height: 74px; padding: 8px; color: var(--ink); background: white; border: 1px solid var(--border); border-radius: 5px; resize: vertical; font: inherit; font-size: 10px; line-height: 1.45; }
 .object-prompt:focus { outline: 2px solid var(--primary-light); border-color: var(--primary); }
 .object-generate { width: 100%; margin-top: 10px; padding: 9px; color: white; background: var(--primary); border: 1.5px solid var(--ink); border-radius: 4px 7px 5px 6px; font-family: var(--font-doodle); font-size: 12px; font-weight: 600; cursor: pointer; }
