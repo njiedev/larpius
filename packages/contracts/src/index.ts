@@ -98,9 +98,31 @@ export type WorkflowPlan = {
   edges: WorkflowPlanEdge[];
 };
 
+export type ClarificationQuestion = {
+  id: string;
+  prompt: string;
+  options: string[];
+  allowCustom: boolean;
+};
+
+export type ClarificationRequest = {
+  type: 'clarification';
+  questions: ClarificationQuestion[];
+};
+
+export type ClarificationAnswer = {
+  questionId: string;
+  value?: string;
+  skipped?: boolean;
+};
+
 export type WorkflowPlanRequest = {
   prompt: string;
   attachment?: { name: string; mediaType: string };
+  clarification?: {
+    questions: ClarificationQuestion[];
+    answers: ClarificationAnswer[];
+  };
 };
 
 export type WorkflowRunInput = {

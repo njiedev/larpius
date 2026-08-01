@@ -14,9 +14,29 @@ const plan: WorkflowPlan = {
 
 test("uses request, attachment, and model in stable cache keys", () => {
   const request = { prompt: "  Make an image  ", attachment: { name: "product.png", mediaType: "image/png" } };
-  assert.equal(createPlanCacheKey(request, "model-a"), createPlanCacheKey({ ...request, prompt: "Make an image" }, "model-a"));
+  assert.equal(createPlanCacheKey(request, "model-a"), createPlanCacheKey({ ...request, prompt: "MAKE   an image!!!" }, "model-a"));
   assert.notEqual(createPlanCacheKey(request, "model-a"), createPlanCacheKey(request, "model-b"));
   assert.notEqual(createPlanCacheKey(request, "model-a"), createPlanCacheKey({ prompt: request.prompt }, "model-a"));
+  assert.notEqual(createPlanCacheKey(request, "model-a"), createPlanCacheKey({ ...request, prompt: "Make three images" }, "model-a"));
+  const clarified = {
+    ...request,
+    clarification: {
+      questions: [{ id: "media", prompt: "Which medium?", options: ["Image", "Video"], allowCustom: false }],
+      answers: [{ questionId: "media", value: "Image" }],
+    },
+  };
+  assert.notEqual(createPlanCacheKey(request, "model-a"), createPlanCacheKey(clarified, "model-a"));
+  assert.equal(
+    createPlanCacheKey(clarified, "model-a"),
+    createPlanCacheKey({
+      ...clarified,
+      clarification: {
+        questions: [{ ...clarified.clarification.questions[0], prompt: " WHICH   MEDIUM? ", options: ["image", "VIDEO!"] }],
+        answers: [{ questionId: "media", value: " image. " }],
+      },
+    }, "model-a"),
+  );
+  assert.notEqual(createPlanCacheKey(clarified, "model-a"), createPlanCacheKey({ ...clarified, clarification: { ...clarified.clarification, answers: [{ questionId: "media", value: "Video" }] } }, "model-a"));
 });
 
 test("round-trips only valid plans", async () => {
