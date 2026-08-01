@@ -4,14 +4,43 @@ import path from "node:path";
 import type { WorkflowPlan, WorkflowPlanRequest } from "@larpius/contracts";
 import { parseWorkflowPlan } from "./workflow-plan";
 
-const CACHE_VERSION = 2;
+const CACHE_VERSION = 4;
+
+function normalizeNaturalText(value: string): string {
+  return value
+    .normalize("NFKC")
+    .trim()
+    .replace(/\s+/gu, " ")
+    .replace(/[.!?]+$/u, "")
+    .toLocaleLowerCase("en-US");
+}
+
+function normalizeAttachmentName(value: string): string {
+  return value.normalize("NFKC").trim().replace(/\s+/gu, " ");
+}
 
 export function createPlanCacheKey(request: WorkflowPlanRequest, model: string) {
   const normalized = {
     version: CACHE_VERSION,
-    model,
-    prompt: request.prompt.trim(),
-    attachment: request.attachment ? { name: request.attachment.name, mediaType: request.attachment.mediaType } : null,
+    model: model.trim(),
+    prompt: normalizeNaturalText(request.prompt),
+    attachment: request.attachment ? {
+      name: normalizeAttachmentName(request.attachment.name),
+      mediaType: request.attachment.mediaType.trim().toLocaleLowerCase("en-US"),
+    } : null,
+    clarification: request.clarification ? {
+      questions: request.clarification.questions.map((question) => ({
+        id: question.id,
+        prompt: normalizeNaturalText(question.prompt),
+        options: question.options.map(normalizeNaturalText),
+        allowCustom: question.allowCustom,
+      })),
+      answers: request.clarification.answers.map((answer) => ({
+        questionId: answer.questionId,
+        value: answer.value === undefined ? undefined : normalizeNaturalText(answer.value),
+        skipped: answer.skipped,
+      })),
+    } : null,
   };
   return createHash("sha256").update(JSON.stringify(normalized)).digest("hex");
 }

@@ -1,7 +1,5 @@
-import { NativeConnection, Worker } from '@temporalio/worker';
 import { config } from 'dotenv';
 import { fileURLToPath } from 'node:url';
-import * as activities from './activities.js';
 
 config({
   path: [
@@ -16,6 +14,14 @@ const namespace = process.env.TEMPORAL_NAMESPACE ?? 'default';
 const taskQueue = process.env.TEMPORAL_TASK_QUEUE ?? 'larpius';
 
 async function run(): Promise<void> {
+  const [{ NativeConnection, Worker }, activities, tracing] = await Promise.all(
+    [
+      import('@temporalio/worker'),
+      import('./activities.js'),
+      import('./instrumentation.js'),
+    ],
+  );
+  tracing.initializeTracing();
   const connection = await NativeConnection.connect({ address });
   const worker = await Worker.create({
     connection,
@@ -28,7 +34,11 @@ async function run(): Promise<void> {
   });
 
   console.log(`Temporal worker listening on ${taskQueue}`);
-  await worker.run();
+  try {
+    await worker.run();
+  } finally {
+    await tracing.shutdownTracing();
+  }
 }
 
 run().catch((error: unknown) => {
