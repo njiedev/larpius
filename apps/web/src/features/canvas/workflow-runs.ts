@@ -29,7 +29,7 @@ export function createWorkflowRunRequest(
       const outputs: CanvasNodeVersion['outputs'] = {};
       for (const type of ['text', 'image', 'video', 'audio'] as const) {
         const output = resolveNodeOutput(node, type);
-        if (output.dataType === type && output.value) outputs[type] = output.value;
+        if (output.dataType === type && output.artifact) outputs[type] = output.artifact;
       }
       return {
         id: node.id,

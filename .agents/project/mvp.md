@@ -6,7 +6,7 @@ A user opens a chat-first locally running application, optionally attaches a pro
 
 The agent explains its plan, then creates a grouped set of unexecuted creative objects. Each object exposes its output preview, model, editable prompt, and Generate action. Text and image are the first real generation path; video and audio objects exercise the same typed workflow with deterministic demo output. Named, typed edges pass selected media outputs into compatible inputs, including multiple compatible sources entering one named input.
 
-The user can edit or disconnect an input, run one object, or execute the whole group in dependency order. Each group run is managed durably by Temporal, creates immutable output versions, and passes the active upstream result into downstream nodes. The current worker uses deterministic generation activities; real text and image providers remain the final generation integration.
+The user can edit or disconnect an input, run one object, or execute the whole group in dependency order. Each group run is managed durably by Temporal, creates immutable output versions, and passes the active upstream result into downstream nodes. Uploaded images remain visible media; until real media providers are connected, generated image, video, and audio outputs are honest textual briefs that retain their media modality and can feed downstream context.
 
 ## Required capabilities
 

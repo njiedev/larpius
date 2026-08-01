@@ -30,6 +30,15 @@ Record only choices with meaningful consequences. Routine implementation choices
 
 ## Implemented decisions
 
+### 2026-08-01 — Represent generated media as typed text surrogates
+
+- Context: The demo needs to prove that edits and connected context change what a model receives without requiring paid image, video, and audio generation.
+- Choice: Keep text, image, video, and audio as distinct edge modalities while allowing each output artifact to declare whether its current representation is text or media. Uploaded images remain media artifacts and render their actual preview; generated media currently returns clearly labeled text briefs.
+- Why: The user explicitly chose a cost-controlled workflow that demonstrates real context propagation without pretending that textual results are generated media.
+- Alternatives considered: Collapse every port to text, keep decorative fake media previews, or integrate several paid media providers immediately.
+- Consequences: Context resolution passes a media artifact's description downstream while retaining its preview URL, generated image/video/audio cards display honest textual surrogates, and a future provider can return a media representation without changing the graph contract.
+- Evidence: `packages/contracts/src/index.ts`, `apps/web/src/features/canvas/artifacts.ts`, the media node components, and focused artifact/context tests
+
 ### 2026-07-31 — Put grouped execution behind NestJS and Temporal
 
 - Context: Browser-local dependency execution proved the interaction but could not survive a browser or application-process interruption and did not demonstrate the target orchestration stack.

@@ -23,20 +23,26 @@ export async function generateNode(args: {
   if (node.kind === 'text') {
     const brief = inputs.find((input) => input.dataType === 'text')?.value || node.prompt;
     const text = `Creative direction: ${brief.trim()} Focus the composition on one clear product promise with restrained typography.`;
-    return { id, createdAt, outputType: 'text', text, outputs: { text } };
+    return { id, createdAt, outputs: { text: { modality: 'text', representation: 'text', value: text, source: 'deterministic' } } };
   }
 
   const seed = hash(`${node.prompt}|${context}`);
-  const hue = Number.parseInt(seed.slice(0, 3), 36) % 360;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="hsl(${hue} 70% 88%)"/><stop offset="1" stop-color="hsl(${(hue + 55) % 360} 75% 70%)"/></linearGradient></defs><rect width="640" height="420" rx="28" fill="url(#g)"/><circle cx="320" cy="205" r="112" fill="white" fill-opacity=".78"/><text x="320" y="198" text-anchor="middle" font-family="Arial" font-size="24" font-weight="700" fill="#25252d">LARPIUS</text><text x="320" y="232" text-anchor="middle" font-family="Arial" font-size="15" fill="#55545e">deterministic concept · ${seed.slice(0, 6)}</text></svg>`;
-  const previewUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-  if (node.kind === 'image') return { id, createdAt, outputType: 'image', previewUrl, outputs: { image: previewUrl } };
-  if (node.kind === 'audio') return { id, createdAt, outputType: 'audio', outputs: { audio: `demo-audio://${seed}` } };
+  const suffix = seed.slice(0, 6);
+  if (node.kind === 'image') {
+    const value = `Image brief: ${node.prompt.trim()} Compose the connected context as a polished still image with one clear focal point. Concept ${suffix}.`;
+    return { id, createdAt, outputs: { image: { modality: 'image', representation: 'text', value, source: 'deterministic' } } };
+  }
+  if (node.kind === 'audio') {
+    const value = `Audio direction: ${node.prompt.trim()} Define pacing, mood, instrumentation, and the intended emotional finish. Concept ${suffix}.`;
+    return { id, createdAt, outputs: { audio: { modality: 'audio', representation: 'text', value, source: 'deterministic' } } };
+  }
   return {
     id,
     createdAt,
-    outputType: 'video',
-    previewUrl,
-    outputs: { video: `demo-video://${seed}`, image: previewUrl, audio: `demo-audio://${seed}` },
+    outputs: {
+      video: { modality: 'video', representation: 'text', value: `Video treatment: ${node.prompt.trim()} Describe the shots, camera movement, pacing, and transitions. Concept ${suffix}.`, source: 'deterministic' },
+      image: { modality: 'image', representation: 'text', value: `Last-frame brief: Resolve on a composed final frame that preserves the connected visual direction. Concept ${suffix}.`, source: 'deterministic' },
+      audio: { modality: 'audio', representation: 'text', value: `Audio direction: Support the motion treatment with a restrained synchronized sound bed. Concept ${suffix}.`, source: 'deterministic' },
+    },
   };
 }

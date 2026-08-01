@@ -137,7 +137,7 @@ function CanvasWorkspace() {
   }, [setNodes]);
 
   const planWorkflow = useCallback(async (brief: ChatBrief, signal: AbortSignal) => {
-    const response = await fetch("/api/plan", { method: "POST", signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: brief.prompt, attachment: brief.image ? { name: brief.image.name, mediaType: "image" } : undefined }) });
+    const response = await fetch("/api/plan", { method: "POST", signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: brief.prompt, attachment: brief.image ? { name: brief.image.name, mediaType: brief.image.mediaType } : undefined }) });
     const result = await response.json() as WorkflowPlan | { error?: string };
     if (!response.ok) throw new Error("error" in result && result.error ? result.error : "The agent could not plan this workflow.");
     const plan = parseWorkflowPlan(result);
@@ -148,7 +148,10 @@ function CanvasWorkspace() {
     const layout = createWorkflowGroupLayout(memberCount);
     const groupNode: CreativeNode = { id: groupId, type: "group", position: { x: 320, y: 100 }, initialWidth: layout.width, initialHeight: layout.height, style: { width: layout.width, height: layout.height }, data: { nodeType: "group", role: "group", title: "Agent workflow", text: `${memberCount} object${memberCount === 1 ? "" : "s"}`, status: "idle" } };
     const plannedNodes: CreativeNode[] = plan.nodes.map((node, index) => ({ id: idByPlanId.get(node.id)!, type: node.kind, parentId: groupId, extent: "parent", position: layout.childPosition(index), initialWidth: 310, initialHeight: node.kind === "video" ? 480 : node.kind === "image" ? 430 : 360, data: { nodeType: node.kind, role: "generation", generationKind: node.kind, title: node.title, status: "idle", prompt: node.prompt, model: node.model, versions: [] } }));
-    if (brief.image && attachmentId) plannedNodes.push({ id: attachmentId, type: "image", parentId: groupId, extent: "parent", position: layout.childPosition(plan.nodes.length), initialWidth: 310, initialHeight: 430, data: { nodeType: "image", role: "asset", generationKind: "image", title: "Product reference", status: "finished", prompt: "Use this uploaded image as visual reference.", model: "uploaded", previewUrl: brief.image.dataUrl, filename: brief.image.name, versions: [] } });
+    if (brief.image && attachmentId) {
+      const versionId = `upload-${attachmentId}`;
+      plannedNodes.push({ id: attachmentId, type: "image", parentId: groupId, extent: "parent", position: layout.childPosition(plan.nodes.length), initialWidth: 310, initialHeight: 430, data: { nodeType: "image", role: "asset", generationKind: "image", title: "Product reference", status: "finished", prompt: "Use this uploaded image as visual reference.", model: "uploaded", filename: brief.image.name, mediaType: brief.image.mediaType, versions: [{ id: versionId, createdAt: new Date().toISOString(), outputs: { image: { modality: "image", representation: "media", url: brief.image.dataUrl, mimeType: brief.image.mediaType, source: "upload" } } }], activeVersionId: versionId } });
+    }
     const plannedEdges: CreativeEdge[] = plan.edges.map((edge) => {
       const source = plan.nodes.find((node) => node.id === edge.sourceNodeId)!;
       return { id: createCanvasId(), source: idByPlanId.get(edge.sourceNodeId)!, sourceHandle: edge.sourceHandle, target: idByPlanId.get(edge.targetNodeId)!, targetHandle: edge.targetHandle, type: "dataFlow", markerEnd: { type: MarkerType.ArrowClosed }, data: { dataType: getNodeOutputType({ generationKind: source.kind }, edge.sourceHandle) ?? "text", inputName: edge.targetHandle } };
