@@ -14,6 +14,15 @@ Record only choices with meaningful consequences. Routine implementation choices
 
 ## Implemented decisions
 
+### 2026-08-01 — Use one execution path for cards and groups
+
+- Context: Group play already ran durably through NestJS and Temporal, but a card's Generate button still produced a browser-only fake result.
+- Choice: Send individual-card runs through the same backend workflow while making only the selected card runnable and supplying its direct upstream active versions as finished context.
+- Why: The visible Generate button should demonstrate the real orchestration and caching behavior without unexpectedly rerunning an entire workflow.
+- Alternatives considered: Keep the card shortcut local, rerun all ancestors automatically, or remove card-level generation until later.
+- Consequences: Card and group runs now share retries, status, Claude generation, cache behavior, and immutable versions. A card and its parent group are prevented from running over each other.
+- Evidence: `apps/web/src/components/canvas/creative-canvas.tsx`, `apps/web/src/features/canvas/workflow-runs.ts`, and focused run-request tests
+
 ### 2026-08-01 — Use low-cost Claude calls for creative briefs
 
 - Context: Text surrogates needed to prove that changed prompts and upstream context produce genuinely different model results without paying for media generation.
