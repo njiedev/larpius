@@ -1,5 +1,6 @@
 import type {
   CanvasNodeVersion,
+  CreativeArtifact,
   WorkflowRunInput,
   WorkflowRunNode,
   WorkflowRunRequest,
@@ -55,8 +56,13 @@ function executionBatches(request: WorkflowRunRequest): string[][] {
   return batches;
 }
 
+function artifactValue(artifact: CreativeArtifact | undefined): string {
+  if (!artifact) return '';
+  return artifact.representation === 'text' ? artifact.value : artifact.description ?? artifact.url;
+}
+
 function outputFor(version: CanvasNodeVersion, dataType: WorkflowRunInput['dataType']): string {
-  return version.outputs?.[dataType] ?? version.text ?? version.previewUrl ?? '';
+  return artifactValue(version.outputs[dataType]);
 }
 
 export async function runCreativeWorkflow(request: WorkflowRunRequest): Promise<WorkflowRunSnapshot> {
@@ -91,7 +97,7 @@ export async function runCreativeWorkflow(request: WorkflowRunRequest): Promise<
                 dataType: edge.dataType,
                 value: version
                   ? outputFor(version, edge.dataType)
-                  : source?.initialOutputs?.[edge.dataType] ?? '',
+                  : artifactValue(source?.initialOutputs?.[edge.dataType]),
                 versionId: version?.id,
               } satisfies WorkflowRunInput;
             });

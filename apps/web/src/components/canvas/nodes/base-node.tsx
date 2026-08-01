@@ -28,3 +28,7 @@ export function BaseNode({ data, selected, children }: NodeProps<CreativeNode> &
 export function NodeCopy({ data }: { data: CanvasNodeData }) {
   return <p>{data.text ?? data.prompt ?? data.filename ?? "Ready for input"}</p>;
 }
+
+export function SurrogateOutput({ label, value }: { label: string; value: string }) {
+  return <div className="surrogate-output"><span>{label}</span><p>{value}</p></div>;
+}

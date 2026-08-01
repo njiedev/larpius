@@ -1,4 +1,5 @@
-import type { CanvasDataType, CanvasNodeVersion } from "@larpius/contracts";
+import type { CanvasDataType } from "@larpius/contracts";
+import { activeVersion, artifactContextValue } from "./artifacts";
 import { getNodeOutputType } from "./canvas-constants";
 import type { CreativeEdge, CreativeNode } from "./canvas-types";
 
@@ -11,16 +12,14 @@ export type ResolvedInput = {
   versionId?: string;
 };
 
-function activeVersion(node: CreativeNode): CanvasNodeVersion | undefined {
-  return node.data.versions?.find((version) => version.id === node.data.activeVersionId);
-}
-
 export function resolveNodeOutput(node: CreativeNode, sourceHandle?: string | null) {
   const version = activeVersion(node);
   const dataType = getNodeOutputType(node.data, sourceHandle);
+  const artifact = dataType ? version?.outputs[dataType] : undefined;
   return {
     dataType,
-    value: (dataType ? version?.outputs?.[dataType] : undefined) ?? version?.text ?? version?.previewUrl ?? node.data.text ?? node.data.previewUrl ?? "",
+    artifact,
+    value: artifactContextValue(artifact) || node.data.text || "",
     versionId: version?.id,
   };
 }

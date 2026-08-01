@@ -2,7 +2,7 @@ import Image from "next/image";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import logo from "../../../../../larpis logo.jpg";
 
-export type ChatBrief = { prompt: string; image?: { name: string; dataUrl: string } };
+export type ChatBrief = { prompt: string; image?: { name: string; mediaType: string; dataUrl: string } };
 
 type Props = {
   compact?: boolean;
@@ -20,7 +20,7 @@ export function CanvasChat({ compact = false, notes = [], onSubmit }: Props) {
     const file = event.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => setImage({ name: file.name, dataUrl: String(reader.result) });
+    reader.onload = () => setImage({ name: file.name, mediaType: file.type || "image/*", dataUrl: String(reader.result) });
     reader.readAsDataURL(file);
   };
   const submit = async (event: FormEvent) => {

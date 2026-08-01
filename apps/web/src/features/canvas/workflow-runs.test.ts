@@ -21,7 +21,8 @@ test('serializes generation nodes, uploaded assets, and internal edges for Tempo
         nodeType: 'image',
         role: 'asset',
         generationKind: 'image',
-        previewUrl: 'data:image/png,reference',
+        activeVersionId: 'upload',
+        versions: [{ id: 'upload', createdAt: '2026-07-31T00:00:00.000Z', outputs: { image: { modality: 'image', representation: 'media', url: 'data:image/png,reference', source: 'upload' } } }],
       },
     },
     {
@@ -58,7 +59,7 @@ test('serializes generation nodes, uploaded assets, and internal edges for Tempo
         kind: 'image',
         prompt: '',
         runnable: false,
-        initialOutputs: { image: 'data:image/png,reference' },
+        initialOutputs: { image: { modality: 'image', representation: 'media', url: 'data:image/png,reference', source: 'upload' } },
       },
       {
         id: 'copy',
@@ -92,7 +93,7 @@ test('includes connected objects outside the group as ready context', () => {
         nodeType: 'text',
         role: 'generation',
         generationKind: 'text',
-        versions: [{ id: 'v1', createdAt: '2026-07-31T00:00:00.000Z', outputType: 'text', text: 'Warm and minimal', outputs: { text: 'Warm and minimal' } }],
+        versions: [{ id: 'v1', createdAt: '2026-07-31T00:00:00.000Z', outputs: { text: { modality: 'text', representation: 'text', value: 'Warm and minimal', source: 'deterministic' } } }],
         activeVersionId: 'v1',
       },
     },
@@ -115,6 +116,6 @@ test('includes connected objects outside the group as ready context', () => {
 
   const request = createWorkflowRunRequest('group', nodes, edges);
   assert.equal(request.nodes.find((node) => node.id === 'outside')?.runnable, false);
-  assert.equal(request.nodes.find((node) => node.id === 'outside')?.initialOutputs?.text, 'Warm and minimal');
+  assert.deepEqual(request.nodes.find((node) => node.id === 'outside')?.initialOutputs?.text, { modality: 'text', representation: 'text', value: 'Warm and minimal', source: 'deterministic' });
   assert.equal(request.edges.length, 1);
 });

@@ -10,13 +10,30 @@ export type CanvasNodeStatus = 'idle' | 'queued' | 'running' | 'finished' | 'fai
 export type CanvasNodeRole = 'asset' | 'generation' | 'group';
 export type GenerationKind = 'text' | 'image' | 'video' | 'audio';
 
+export type ArtifactSource = 'deterministic' | 'claude' | 'upload' | 'upload-analysis' | 'cache';
+
+export type CreativeTextArtifact = {
+  modality: CanvasDataType;
+  representation: 'text';
+  value: string;
+  source: ArtifactSource;
+};
+
+export type CreativeMediaArtifact = {
+  modality: CanvasDataType;
+  representation: 'media';
+  url: string;
+  mimeType?: string;
+  source: ArtifactSource;
+  description?: string;
+};
+
+export type CreativeArtifact = CreativeTextArtifact | CreativeMediaArtifact;
+
 export type CanvasNodeVersion = {
   id: string;
   createdAt: string;
-  outputType: CanvasDataType;
-  text?: string;
-  previewUrl?: string;
-  outputs?: Partial<Record<CanvasDataType, string>>;
+  outputs: Partial<Record<CanvasDataType, CreativeArtifact>>;
 };
 
 export type CanvasHandle = {
@@ -37,7 +54,6 @@ export type CanvasNodeData = {
   prompt?: string;
   filename?: string;
   mediaType?: string;
-  previewUrl?: string;
   accent?: string;
   model?: string;
   versions?: CanvasNodeVersion[];
@@ -96,7 +112,7 @@ export type WorkflowRunNode = {
   kind: GenerationKind;
   prompt: string;
   runnable: boolean;
-  initialOutputs?: Partial<Record<CanvasDataType, string>>;
+  initialOutputs?: Partial<Record<CanvasDataType, CreativeArtifact>>;
 };
 
 export type WorkflowRunEdge = {
