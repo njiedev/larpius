@@ -2,11 +2,11 @@
 
 ## Demonstration
 
-A user opens a chat-first locally running application, optionally attaches a product image, and asks an agent to produce an advertising image.
+A user opens a chat-first locally running application, optionally attaches a product image, and asks an agent to plan an advertising workflow.
 
 The agent explains its plan, then creates a grouped set of unexecuted creative objects. Each object exposes its output preview, model, editable prompt, and Generate action. Text and image are the first real generation path; video and audio objects exercise the same typed workflow with deterministic demo output. Named, typed edges pass selected media outputs into compatible inputs, including multiple compatible sources entering one named input.
 
-The user can edit or disconnect an input, run one object, or execute the whole group in dependency order. Each group run is managed durably by Temporal, creates immutable output versions, and passes the active upstream result into downstream nodes. Claude writes the text-surrogate artifact for each runnable node, while uploaded images remain visible media and generated image, video, and audio outputs remain honest textual briefs that retain their modality.
+The user can edit or disconnect an input, run one object, or execute the whole group in dependency order. Each group run is managed durably by Temporal, creates immutable output versions, and passes the active upstream result into downstream nodes. Claude writes the text-surrogate artifact for each runnable node. Uploaded images remain visible media, but when a connected step consumes one, Claude lazily turns its visible contents into cached text context. Generated image, video, and audio outputs remain honest textual briefs that retain their modality.
 
 ## Required capabilities
 
@@ -19,8 +19,8 @@ The user can edit or disconnect an input, run one object, or execute the whole g
 - A pure, tested resolver determines the context a generation node receives from its connected inputs and their active versions.
 - An agent can create and connect the text-analysis and image-generation steps for the demonstrated request.
 - Every generative node exposes its selected model and editable prompt.
-- A text node can run against one real text model.
-- An image node can run against one real image model.
+- Every runnable node can use one low-cost Claude text model to produce a modality-appropriate text artifact.
+- Uploaded images remain visible and become model-readable text context when first consumed.
 - Temporal manages generation lifecycle, retry, timeout, cancellation, and status.
 - Completed runs create immutable node versions.
 - A user can inspect versions and select the active version used by downstream nodes.
@@ -29,6 +29,7 @@ The user can edit or disconnect an input, run one object, or execute the whole g
 ## Explicitly deferred
 
 - Real video and audio model generation (their canvas objects and deterministic demo outputs are included)
+- Real image model generation; image objects currently produce honest text briefs
 - Timeline editing
 - Three-concept fan-out
 - Duplication and undo/redo
@@ -56,7 +57,7 @@ The user can edit or disconnect an input, run one object, or execute the whole g
 - Inspecting a generation node shows exactly which context its next run will receive.
 - Editing or disconnecting an upstream input changes the resolved context.
 - A generation survives a worker restart or retries a controlled transient failure.
-- Text analysis and one generated image complete and appear as node versions.
+- Text analysis and an image-generation brief complete and appear as node versions.
 - Rerunning a node preserves its previous output.
 - Changing the active version changes what a downstream input resolves.
 - Setup, run, test, and lint commands are documented and verified.

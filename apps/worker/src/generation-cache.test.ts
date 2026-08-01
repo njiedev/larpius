@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { WorkflowRunInput, WorkflowRunNode } from '@larpius/contracts';
-import { createGenerationCacheKey } from './generation-cache.js';
+import { createGenerationCacheKey, createImageAnalysisCacheKey } from './generation-cache.js';
 
 const node: WorkflowRunNode = {
   id: 'image',
@@ -20,6 +20,17 @@ test('uses the same cache key when connected inputs arrive in another order', ()
   assert.equal(
     createGenerationCacheKey(node, inputs, 'claude-test'),
     createGenerationCacheKey(node, [...inputs].reverse(), 'claude-test'),
+  );
+});
+
+test('keys image analysis by the actual file contents', () => {
+  assert.equal(
+    createImageAnalysisCacheKey(new Uint8Array([1, 2, 3]), 'claude-test'),
+    createImageAnalysisCacheKey(new Uint8Array([1, 2, 3]), 'claude-test'),
+  );
+  assert.notEqual(
+    createImageAnalysisCacheKey(new Uint8Array([1, 2, 3]), 'claude-test'),
+    createImageAnalysisCacheKey(new Uint8Array([1, 2, 4]), 'claude-test'),
   );
 });
 

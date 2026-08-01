@@ -8,7 +8,7 @@ export function BaseNode({ data, selected, children }: NodeProps<CreativeNode> &
   const outputs = data.generationKind ? OUTPUT_SPECS[data.generationKind] : [];
   const active = data.versions?.find((version) => version.id === data.activeVersionId);
   const model = active?.generatedBy?.model ?? data.model;
-  const modelNote = active?.generatedBy?.cached ? " · cached" : active?.generatedBy ? "" : data.model ? " · target" : "";
+  const modelNote = active?.generatedBy?.cached ? " · cached" : active?.generatedBy || data.role === "asset" ? "" : data.model ? " · target" : "";
   return (
     <article className={`sketch-node sketch-node--${data.nodeType} ${selected ? "is-selected" : ""}`}>
       {inputs.map((input, index) => <div className={`node-input port--${input.dataType}`} style={{ top: 92 + index * 32 }} key={input.id}>

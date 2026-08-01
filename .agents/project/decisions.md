@@ -4,28 +4,12 @@ Record only choices with meaningful consequences. Routine implementation choices
 
 ## Active decision points
 
-### First model providers
-
-- Context: The first convincing version requires one real text model and one real image model.
-- Agent recommendation: Keep the domain interface provider-neutral and choose providers based on credentials already available to the user.
-- Credible alternatives: OpenAI for both, or separate text and image providers.
-- Material tradeoff: One provider reduces integration work; multiple providers better demonstrate normalization.
-- Owner/status: Undecided
-
 ### Semantic asset retrieval timing
 
 - Context: The target stack names Turbopuffer, while semantic retrieval adds infrastructure to the first vertical slice.
 - Agent recommendation: Design the asset-search interface from the start, but add Turbopuffer after node generation and collaboration work end to end.
 - Credible alternatives: Include Turbopuffer in the initial scaffold.
 - Material tradeoff: Deferral gets the central workflow visible sooner, but temporarily leaves one named backend technology unproven.
-- Owner/status: Undecided
-
-### Media storage
-
-- Context: Uploaded and generated media require storage during the local demo.
-- Agent recommendation: Start with a repository-ignored local media directory behind a storage interface, then add object storage only if it improves the demo.
-- Credible alternatives: Run MinIO locally or use a managed object store.
-- Material tradeoff: Local files are fastest and most reliable for one machine but do not demonstrate object-storage integration.
 - Owner/status: Undecided
 
 ## Implemented decisions
@@ -209,3 +193,12 @@ Record only choices with meaningful consequences. Routine implementation choices
 - Alternatives considered: A maintained, publicly deployed portfolio application.
 - Consequences: Demo reliability, visible product behavior, and target-stack coverage take priority over production authentication, scalability, deployment, and infrastructure hardening.
 - Evidence: User direction
+
+### 2026-08-01 — Analyze uploaded images only when a workflow needs them
+
+- Context: Uploaded references need to stay visually useful on the canvas while still becoming cheap, inspectable text context for downstream generation.
+- Choice: Store supported image uploads locally under a content-derived ID, keep the actual image as the node output, and ask Claude for a concise visual description only when a connected runnable node first consumes it. Cache that description by the actual file bytes and analysis model.
+- Why: This preserves the real upload experience, avoids carrying large base64 payloads through Temporal, and prevents paying to analyze an attachment that never participates in a run.
+- Alternatives considered: Analyze every image at upload time, pass raw image bytes through workflow payloads, or replace the visible upload with text immediately.
+- Consequences: Temporal carries a short local asset URL, downstream steps receive the cached text description, and the source card can show that it has been analyzed without losing its original preview.
+- Evidence: `apps/api/src/assets.service.ts`, `apps/worker/src/activities.ts`, `packages/workflows/src/workflows.ts`, and focused storage/cache tests

@@ -25,6 +25,7 @@ export type CreativeMediaArtifact = {
   url: string;
   mimeType?: string;
   source: ArtifactSource;
+  assetId?: string;
   description?: string;
 };
 
@@ -144,9 +145,28 @@ export type WorkflowRunNodeState = {
 export type WorkflowRunSnapshot = {
   status: RunStatus;
   nodes: Record<string, WorkflowRunNodeState>;
+  assetAnalyses?: Record<string, ImageAnalysisResult>;
   error?: string;
 };
 
 export type WorkflowRunStarted = {
   runId: string;
+};
+
+export type ImageAnalysisResult = {
+  description: string;
+  model: string;
+  cached: boolean;
+};
+
+export type AssetUploadRequest = {
+  name: string;
+  mediaType: string;
+  dataUrl: string;
+};
+
+export type AssetUploadResult = {
+  id: string;
+  mediaType: string;
+  path: string;
 };
