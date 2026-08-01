@@ -13,6 +13,7 @@ import {
   isCancellation,
   proxyActivities,
   setHandler,
+  workflowInfo,
 } from '@temporalio/workflow';
 
 type GenerationActivities = {
@@ -20,10 +21,14 @@ type GenerationActivities = {
     node: WorkflowRunNode;
     inputs: WorkflowRunInput[];
     createdAt: string;
+    traceSessionId: string;
+    temporalWorkflowId: string;
   }): Promise<CanvasNodeVersion>;
   analyzeImage(args: {
     artifact: CreativeMediaArtifact;
     sourceTitle: string;
+    traceSessionId: string;
+    temporalWorkflowId: string;
   }): Promise<ImageAnalysisResult>;
 };
 
@@ -72,6 +77,7 @@ function outputFor(version: CanvasNodeVersion, dataType: WorkflowRunInput['dataT
 }
 
 export async function runCreativeWorkflow(request: WorkflowRunRequest): Promise<WorkflowRunSnapshot> {
+  const temporalWorkflowId = workflowInfo().workflowId;
   const state: WorkflowRunSnapshot = {
     status: 'queued',
     assetAnalyses: {},
@@ -98,7 +104,11 @@ export async function runCreativeWorkflow(request: WorkflowRunRequest): Promise<
         }
       }
       await Promise.all([...pendingAnalyses].map(async ([sourceNodeId, analysis]) => {
-        const result = await analyzeImage(analysis);
+        const result = await analyzeImage({
+          ...analysis,
+          traceSessionId: request.groupId,
+          temporalWorkflowId,
+        });
         state.assetAnalyses![sourceNodeId] = result;
       }));
 
@@ -125,7 +135,13 @@ export async function runCreativeWorkflow(request: WorkflowRunRequest): Promise<
                 versionId: version?.id,
               } satisfies WorkflowRunInput;
             });
-          const version = await generateNode({ node, inputs, createdAt: new Date().toISOString() });
+          const version = await generateNode({
+            node,
+            inputs,
+            createdAt: new Date().toISOString(),
+            traceSessionId: request.groupId,
+            temporalWorkflowId,
+          });
           versions.set(nodeId, version);
           state.nodes[nodeId] = { status: 'finished', version };
         }),

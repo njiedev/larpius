@@ -1,11 +1,12 @@
 "use client";
 
-import type { CanvasNodeData, WorkflowPlan } from "@larpius/contracts";
+import type { CanvasNodeData, ClarificationRequest, WorkflowPlan } from "@larpius/contracts";
 import { addEdge, Background, BackgroundVariant, Controls, MarkerType, MiniMap, ReactFlow, ReactFlowProvider, useEdgesState, useNodesState, type Connection, type NodeTypes } from "@xyflow/react";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { getNodeOutputType } from "@/features/canvas/canvas-constants";
 import { resolveNodeInputs } from "@/features/canvas/context-resolver";
 import { isConnectionValid } from "@/features/canvas/connection-rules";
+import { parseClarificationRequest } from "@/features/planner/clarification";
 import { parseWorkflowPlan } from "@/features/planner/workflow-plan";
 import { INITIAL_EDGES, INITIAL_NODES } from "@/features/canvas/seed-canvas";
 import { createWorkflowGroupLayout } from "@/features/canvas/workflow-group-layout";
@@ -33,6 +34,7 @@ function CanvasWorkspace() {
   const [nodes, setNodes, onNodesChange] = useNodesState<CreativeNode>(INITIAL_NODES);
   const [edges, setEdges, onEdgesChange] = useEdgesState<CreativeEdge>(INITIAL_EDGES);
   const [started, setStarted] = useState(false);
+  const [chatOpen, setChatOpen] = useState(true);
   const [notes, setNotes] = useState<string[]>([]);
   const [message, setMessage] = useState("Add nodes, then drag an output into a named input");
   const runningGroups = useRef(new Set<string>());
@@ -163,14 +165,22 @@ function CanvasWorkspace() {
     setMessage("Workflow run cancelled");
   }, [setNodes]);
 
-  const planWorkflow = useCallback(async (brief: ChatBrief, signal: AbortSignal) => {
-    const [response, uploadedAsset] = await Promise.all([
-      fetch("/api/plan", { method: "POST", signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: brief.prompt, attachment: brief.image ? { name: brief.image.name, mediaType: brief.image.mediaType } : undefined }) }),
-      brief.image ? uploadImageAsset(brief.image, signal) : Promise.resolve(undefined),
-    ]);
-    const result = await response.json() as WorkflowPlan | { error?: string };
+  const planWorkflow = useCallback(async (brief: ChatBrief, signal: AbortSignal, reportProgress: (label: string) => void) => {
+    reportProgress(brief.clarification ? "Review clarification answers" : "Read creative request");
+    reportProgress("Check cache and ask the planning agent");
+    const response = await fetch("/api/plan", { method: "POST", signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: brief.prompt, attachment: brief.image ? { name: brief.image.name, mediaType: brief.image.mediaType } : undefined, clarification: brief.clarification }) });
+    const result = await response.json() as WorkflowPlan | ClarificationRequest | { error?: string };
     if (!response.ok) throw new Error("error" in result && result.error ? result.error : "The agent could not plan this workflow.");
+    const cacheStatus = response.headers.get("X-Larpius-Plan-Cache");
+    if ("type" in result && result.type === "clarification") {
+      reportProgress(cacheStatus === "MISS-CLARIFY-REPAIRED" ? "Repair and prepare clarification questions" : "Prepare clarification questions");
+      return parseClarificationRequest(result);
+    }
+    reportProgress(cacheStatus === "HIT" ? "Load the matching cached plan" : "Validate objects and typed connections");
     const plan = parseWorkflowPlan(result);
+    if (brief.image) reportProgress("Store the image reference");
+    const uploadedAsset = brief.image ? await uploadImageAsset(brief.image, signal) : undefined;
+    reportProgress("Create canvas objects");
     const groupId = createCanvasId();
     const idByPlanId = new Map(plan.nodes.map((node) => [node.id, createCanvasId()]));
     const attachmentId = brief.image ? createCanvasId() : undefined;
@@ -190,6 +200,7 @@ function CanvasWorkspace() {
       const target = plan.nodes.find((node) => node.kind === "image" && !plan.edges.some((edge) => edge.targetNodeId === node.id && edge.targetHandle === "image"));
       if (target) plannedEdges.push({ id: createCanvasId(), source: attachmentId, sourceHandle: "image", target: idByPlanId.get(target.id)!, targetHandle: "image", type: "dataFlow", markerEnd: { type: MarkerType.ArrowClosed }, data: { dataType: "image", inputName: "image" } });
     }
+    reportProgress("Connect workflow inputs");
     setNodes([groupNode, ...plannedNodes]);
     setEdges(plannedEdges);
     setNotes([...plan.notes, ...(brief.image ? ["Your uploaded image is available as visual reference."] : [])]);
@@ -210,7 +221,8 @@ function CanvasWorkspace() {
     </ReactFlow>
     </CanvasActionsContext.Provider>
     <CanvasToolbar onAdd={addNode} />
-    <CanvasChat compact notes={notes} onSubmit={planWorkflow} />
+    <CanvasChat compact hidden={!chatOpen} notes={notes} onClose={() => setChatOpen(false)} onSubmit={planWorkflow} />
+    {!chatOpen && <button type="button" className="canvas-chat-toggle" onClick={() => setChatOpen(true)} aria-label="Open side chat"><span>✦</span> Chat</button>}
     <div className="canvas-note" role="status"><span>✦</span>{message}</div>
   </CanvasShell>;
 }

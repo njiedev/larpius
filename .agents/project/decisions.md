@@ -14,6 +14,33 @@ Record only choices with meaningful consequences. Routine implementation choices
 
 ## Implemented decisions
 
+### 2026-08-01 — Default node execution to deterministic mode
+
+- Context: Claude text surrogates are inexpensive but still create avoidable variable cost while the current goal is to demonstrate orchestration and observability rather than media quality.
+- Choice: Make deterministic node generation and image-analysis fallback the default even when an Anthropic key exists. Retain the cached Claude implementation behind the explicit `GENERATION_MODE=claude` opt-in; keep the workflow planner Claude-backed.
+- Why: The user explicitly chose deterministic generation for now, and deterministic Temporal activities still provide meaningful Langfuse timing, hierarchy, cache/mode, output, and error traces.
+- Alternatives considered: Continue selecting Claude automatically whenever a key is present, or remove the Claude path entirely.
+- Consequences: Normal group/card runs have no model-call cost; real token/cost observations appear only when Claude mode is deliberately enabled. Uploaded images are not visually analyzed in default mode unless they already carry a description.
+- Evidence: `apps/worker/src/activities.ts`, `.env.example`, and `README.md`
+
+### 2026-08-01 — Add optional Langfuse Cloud tracing at non-deterministic boundaries
+
+- Context: The demo needs agent observability that is visible and product-relevant without making Langfuse a runtime dependency or violating Temporal workflow replay determinism.
+- Choice: Use the official Langfuse TypeScript SDK and OpenTelemetry exporter in the Next.js planner process and Temporal worker activities. Correlate activity traces through a canvas-group session, trace deterministic and Claude-backed paths, record cache/repair/model/token/error data, and add simple objective validity/output scores. Keep tracing disabled unless Cloud credentials are present and never trace uploaded image bytes or secrets.
+- Why: This makes planning and execution inspectable in both no-cost and model-backed demos while keeping SDK calls out of Temporal workflow code and preserving normal behavior when Langfuse is unavailable.
+- Alternatives considered: Instrument Temporal workflow code directly, depend on automatic HTTP instrumentation, self-host Langfuse, or trace only paid model calls.
+- Consequences: Langfuse Cloud receives demo prompts and text outputs when configured; node activities appear as separate traces grouped into one session rather than one replay-sensitive workflow trace. A live trace audit requires local Langfuse credentials.
+- Evidence: `apps/web/src/instrumentation.ts`, `apps/web/src/app/api/plan/route.ts`, `apps/worker/src/instrumentation.ts`, `apps/worker/src/activities.ts`, and `apps/worker/src/claude-generation.ts`
+
+### 2026-08-01 — Let the planner author bounded clarification questions
+
+- Context: Short creative requests can omit choices that materially affect workflow modality, structure, prompts, and model selection. Creating a workflow immediately either hides assumptions or forces the user to restate the whole brief.
+- Choice: Give the planner a structured `clarify` tool alongside `create_workflow_plan`. The model may author one to three concise questions with two to four suggested answers and optional custom input. The application normalizes safe question IDs locally, allows one forced repair for other invalid clarification structures, renders the questions, submits answered or skipped results, and then forces the planner to return the final workflow plan.
+- Why: Model-authored questions adapt to the actual ambiguity while deterministic schemas, validation, UI behavior, and the two-stage protocol keep the interaction reliable.
+- Alternatives considered: Use a fixed question bank, always plan with inferred defaults, or allow free-form clarification text in chat.
+- Consequences: Planning can now require a second request, or one additional repair request when clarification output is structurally invalid. Trivial ID formatting does not incur that cost, answered requests have distinct cache keys, attachments are uploaded only after a final plan exists, and the planner cannot repeatedly clarify an already answered request.
+- Evidence: `apps/web/src/app/api/plan/route.ts`, `apps/web/src/features/planner/clarification.ts`, `apps/web/src/components/canvas/canvas-chat.tsx`, and focused validation/cache tests
+
 ### 2026-08-01 — Use one execution path for cards and groups
 
 - Context: Group play already ran durably through NestJS and Temporal, but a card's Generate button still produced a browser-only fake result.
