@@ -36,6 +36,7 @@ export function createWorkflowRunRequest(
         title: node.data.title,
         kind: node.data.generationKind!,
         prompt: node.data.prompt ?? '',
+        targetModel: node.data.model,
         runnable: memberIds.has(node.id) && node.data.role === 'generation',
         initialOutputs: outputs,
       };

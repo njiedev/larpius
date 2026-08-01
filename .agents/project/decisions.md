@@ -30,6 +30,15 @@ Record only choices with meaningful consequences. Routine implementation choices
 
 ## Implemented decisions
 
+### 2026-08-01 — Use low-cost Claude calls for creative briefs
+
+- Context: Text surrogates needed to prove that changed prompts and upstream context produce genuinely different model results without paying for media generation.
+- Choice: Run each creative node as a Claude Haiku text request inside the Temporal worker, with modality-specific instructions, bounded prompt/output sizes, at most two transient attempts, a per-run call cap, and an exact disk cache keyed by the full effective node input.
+- Why: The user approved using one inexpensive model for every modality while caching exact reruns to minimize repeated spending.
+- Alternatives considered: Keep deterministic text, use the more expensive planner model, batch the entire graph into one model call, or call a separate media provider for each modality.
+- Consequences: Independent nodes remain separately observable and rerunnable, changed upstream context creates a cache miss, exact repeats avoid another provider call, and deterministic mode remains available when no key is configured.
+- Evidence: `apps/worker/src/claude-generation.ts`, `apps/worker/src/generation-cache.ts`, `apps/worker/src/activities.ts`, worker tests, and live cache verification
+
 ### 2026-08-01 — Represent generated media as typed text surrogates
 
 - Context: The demo needs to prove that edits and connected context change what a model receives without requiring paid image, video, and audio generation.

@@ -30,13 +30,13 @@ Last verified: 2026-07-31
 
 ## In progress
 
-- Workflow orchestration is durable in Temporal, but generated content remains deterministic rather than using real model providers.
+- Workflow orchestration is durable in Temporal and generated text surrogates can use Claude Haiku; lazy image understanding and individual-card Temporal execution are still being connected.
 
 ## Known problems
 
 - MikroORM dependencies exist, but entities, migrations, and NestJS integration are not implemented.
 - Yjs is running, but the web application does not connect to it yet.
-- Anthropic is configured only for workflow planning; real text, image, video, and audio generation providers and semantic asset search are not implemented.
+- Anthropic powers workflow planning and text-surrogate generation. Real image, video, and audio media generation providers and semantic asset search are not implemented.
 - Canvas state exists only in browser memory and is lost on refresh.
 - Running `pnpm build` while `pnpm dev` is active can corrupt or race the shared `apps/web/.next` output and trigger Turbopack panics and repeated browser refreshes.
 
@@ -49,7 +49,8 @@ Choose a no-cost or tightly budgeted path for the first real text and image gene
 - `pnpm build` — all workspace packages built successfully on 2026-07-31.
 - `pnpm typecheck` — all seven workspace packages passed on 2026-07-31.
 - `pnpm lint` — all seven workspace packages passed on 2026-07-31.
-- `pnpm test` — four NestJS tests plus 26 web tests covering run routes, typed artifact serialization, uploaded-media context, connection rules, shared inputs, context resolution, deterministic generation, workflow grouping, dependency batching, planner caching, validation, and repair passed; scaffold packages reported no failures on 2026-08-01.
+- `pnpm test` — four NestJS tests, 26 web tests, and four worker tests covering run routes, typed artifact serialization, uploaded-media context, connection rules, shared inputs, context resolution, generation prompts and cache keys, workflow grouping, dependency batching, planner caching, validation, and repair passed on 2026-08-01.
+- Claude generation verification — one low-cost Haiku request produced a real text artifact; repeating the exact node prompt and connected context returned the cached response without another model call on 2026-08-01.
 - Browser verification — a cached Claude plan rendered as a movable four-object group; its Temporal-backed group run showed queued/running states, produced text, image, video, and audio outputs, completed successfully, and could be cancelled from the group control.
 - API/worker integration — a two-node request started through `POST /runs`, completed in dependency order through the live Temporal worker, and returned both versions through `GET /runs/:runId` on 2026-07-31.
 - `docker compose ps` — PostgreSQL was healthy and Temporal plus Temporal UI were running on 2026-07-31.

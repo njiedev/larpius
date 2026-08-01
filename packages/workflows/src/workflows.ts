@@ -22,8 +22,8 @@ type GenerationActivities = {
 };
 
 const { generateNode } = proxyActivities<GenerationActivities>({
-  startToCloseTimeout: '10 seconds',
-  retry: { maximumAttempts: 3 },
+  startToCloseTimeout: '45 seconds',
+  retry: { maximumAttempts: 2 },
 });
 
 export const workflowRunStateQuery = defineQuery<WorkflowRunSnapshot>('workflowRunState');
