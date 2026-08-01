@@ -1,6 +1,8 @@
 import type {
   CanvasNodeVersion,
   CreativeArtifact,
+  CreativeMediaArtifact,
+  ImageAnalysisResult,
   WorkflowRunInput,
   WorkflowRunNode,
   WorkflowRunRequest,
@@ -19,9 +21,13 @@ type GenerationActivities = {
     inputs: WorkflowRunInput[];
     createdAt: string;
   }): Promise<CanvasNodeVersion>;
+  analyzeImage(args: {
+    artifact: CreativeMediaArtifact;
+    sourceTitle: string;
+  }): Promise<ImageAnalysisResult>;
 };
 
-const { generateNode } = proxyActivities<GenerationActivities>({
+const { analyzeImage, generateNode } = proxyActivities<GenerationActivities>({
   startToCloseTimeout: '45 seconds',
   retry: { maximumAttempts: 2 },
 });
@@ -68,6 +74,7 @@ function outputFor(version: CanvasNodeVersion, dataType: WorkflowRunInput['dataT
 export async function runCreativeWorkflow(request: WorkflowRunRequest): Promise<WorkflowRunSnapshot> {
   const state: WorkflowRunSnapshot = {
     status: 'queued',
+    assetAnalyses: {},
     nodes: Object.fromEntries(
       request.nodes.filter((node) => node.runnable).map((node) => [node.id, { status: 'queued' as const }]),
     ),
@@ -80,6 +87,21 @@ export async function runCreativeWorkflow(request: WorkflowRunRequest): Promise<
     state.status = 'running';
 
     for (const batch of batches) {
+      const batchIds = new Set(batch);
+      const pendingAnalyses = new Map<string, { artifact: CreativeMediaArtifact; sourceTitle: string }>();
+      for (const edge of request.edges) {
+        if (!batchIds.has(edge.targetNodeId) || state.assetAnalyses?.[edge.sourceNodeId]) continue;
+        const source = request.nodes.find((candidate) => candidate.id === edge.sourceNodeId);
+        const artifact = versions.get(edge.sourceNodeId)?.outputs[edge.dataType] ?? source?.initialOutputs?.[edge.dataType];
+        if (artifact?.representation === 'media' && artifact.modality === 'image' && !artifact.description) {
+          pendingAnalyses.set(edge.sourceNodeId, { artifact, sourceTitle: source?.title ?? edge.sourceNodeId });
+        }
+      }
+      await Promise.all([...pendingAnalyses].map(async ([sourceNodeId, analysis]) => {
+        const result = await analyzeImage(analysis);
+        state.assetAnalyses![sourceNodeId] = result;
+      }));
+
       for (const nodeId of batch) state.nodes[nodeId] = { status: 'running' };
       await Promise.all(
         batch.map(async (nodeId) => {
@@ -90,14 +112,16 @@ export async function runCreativeWorkflow(request: WorkflowRunRequest): Promise<
             .map((edge) => {
               const source = request.nodes.find((candidate) => candidate.id === edge.sourceNodeId);
               const version = versions.get(edge.sourceNodeId);
+              const artifact = version?.outputs[edge.dataType] ?? source?.initialOutputs?.[edge.dataType];
+              const analyzedDescription = artifact?.representation === 'media' && artifact.modality === 'image'
+                ? state.assetAnalyses?.[edge.sourceNodeId]?.description
+                : undefined;
               return {
                 inputName: edge.targetHandle,
                 sourceNodeId: edge.sourceNodeId,
                 sourceTitle: source?.title ?? edge.sourceNodeId,
                 dataType: edge.dataType,
-                value: version
-                  ? outputFor(version, edge.dataType)
-                  : artifactValue(source?.initialOutputs?.[edge.dataType]),
+                value: analyzedDescription ?? (version ? outputFor(version, edge.dataType) : artifactValue(artifact)),
                 versionId: version?.id,
               } satisfies WorkflowRunInput;
             });

@@ -4,6 +4,7 @@ import path from 'node:path';
 import type { WorkflowRunInput, WorkflowRunNode } from '@larpius/contracts';
 
 export const GENERATION_PROMPT_VERSION = 1;
+export const IMAGE_ANALYSIS_PROMPT_VERSION = 1;
 
 export function createGenerationCacheKey(
   node: WorkflowRunNode,
@@ -21,6 +22,13 @@ export function createGenerationCacheKey(
     targetModel: node.targetModel ?? null,
     inputs: normalizedInputs,
   })).digest('hex');
+}
+
+export function createImageAnalysisCacheKey(bytes: Uint8Array, model: string): string {
+  return createHash('sha256')
+    .update(`image-analysis:${IMAGE_ANALYSIS_PROMPT_VERSION}:${model}:`)
+    .update(bytes)
+    .digest('hex');
 }
 
 export function generationCacheDirectory(): string {

@@ -1,4 +1,6 @@
 import type {
+  AssetUploadRequest,
+  AssetUploadResult,
   CanvasNodeVersion,
   WorkflowRunRequest,
   WorkflowRunSnapshot,
@@ -8,6 +10,21 @@ import { resolveNodeOutput } from './context-resolver';
 import type { CreativeEdge, CreativeNode } from './canvas-types';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+
+export async function uploadImageAsset(
+  request: AssetUploadRequest,
+  signal?: AbortSignal,
+): Promise<AssetUploadResult & { url: string }> {
+  const result = await jsonResponse<AssetUploadResult>(
+    await fetch(`${API_URL}/assets`, {
+      method: 'POST',
+      signal,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(request),
+    }),
+  );
+  return { ...result, url: `${API_URL}${result.path}` };
+}
 
 export function createWorkflowRunRequest(
   groupId: string,
