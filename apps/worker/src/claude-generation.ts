@@ -67,3 +67,42 @@ export async function requestClaudeGeneration(
     clearTimeout(timeout);
   }
 }
+
+export async function requestClaudeImageAnalysis(
+  apiKey: string,
+  model: string,
+  bytes: Uint8Array,
+  mediaType: string,
+  sourceTitle: string,
+): Promise<string> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 30_000);
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      signal: controller.signal,
+      headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify({
+        model,
+        max_tokens: 350,
+        system: 'Analyze uploaded creative references for reuse inside a visual workflow. Return only a concise, concrete description of what is visibly present: subject, composition, colors, lighting, materials, typography, setting, and style. Do not identify people or infer unsupported private facts.',
+        messages: [{ role: 'user', content: [
+          { type: 'image', source: { type: 'base64', media_type: mediaType, data: Buffer.from(bytes).toString('base64') } },
+          { type: 'text', text: `Describe the visible creative details in the uploaded reference named "${sourceTitle}".` },
+        ] }],
+      }),
+    });
+    if (!response.ok) {
+      const message = `Claude image analysis failed (${response.status}).`;
+      if (response.status >= 400 && response.status < 500 && response.status !== 408 && response.status !== 429) {
+        throw ApplicationFailure.nonRetryable(message, 'ClaudeImageRequestError');
+      }
+      throw new Error(message);
+    }
+    const value = responseText(await response.json());
+    if (!value) throw new Error('Claude returned no image description.');
+    return value;
+  } finally {
+    clearTimeout(timeout);
+  }
+}

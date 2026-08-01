@@ -2,12 +2,15 @@ import { ApplicationFailure } from '@temporalio/activity';
 import type {
   CanvasNodeVersion,
   CreativeArtifact,
+  CreativeMediaArtifact,
+  ImageAnalysisResult,
   WorkflowRunInput,
   WorkflowRunNode,
 } from '@larpius/contracts';
-import { requestClaudeGeneration } from './claude-generation.js';
+import { requestClaudeGeneration, requestClaudeImageAnalysis } from './claude-generation.js';
 import {
   createGenerationCacheKey,
+  createImageAnalysisCacheKey,
   generationCacheDirectory,
   readCachedGeneration,
   writeCachedGeneration,
@@ -90,4 +93,48 @@ export async function generateNode(args: {
   const value = await requestClaudeGeneration(apiKey, model, node, inputs);
   await writeCachedGeneration(cacheDirectory, cacheKey, value).catch(() => undefined);
   return versionFor(node, value, createdAt, 'claude', model);
+}
+
+export async function analyzeImage(args: {
+  artifact: CreativeMediaArtifact;
+  sourceTitle: string;
+}): Promise<ImageAnalysisResult> {
+  const { artifact, sourceTitle } = args;
+  if (artifact.modality !== 'image') {
+    throw ApplicationFailure.nonRetryable('Only image artifacts can be visually analyzed.', 'InvalidImageArtifact');
+  }
+  if (artifact.description) {
+    return { description: artifact.description, model: 'provided-description', cached: true };
+  }
+  const expectedOrigin = process.env.ASSET_API_ORIGIN ?? 'http://localhost:4000';
+  const url = new URL(artifact.url);
+  if (url.origin !== expectedOrigin || !url.pathname.startsWith('/assets/')) {
+    throw ApplicationFailure.nonRetryable('Image analysis only accepts stored Larpius assets.', 'InvalidImageAssetUrl');
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Stored image could not be loaded (${response.status}).`);
+  const mediaType = response.headers.get('content-type')?.split(';')[0] ?? artifact.mimeType ?? '';
+  if (!['image/jpeg', 'image/png', 'image/gif', 'image/webp'].includes(mediaType)) {
+    throw ApplicationFailure.nonRetryable('Stored asset has an unsupported image type.', 'InvalidImageMediaType');
+  }
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (!bytes.length || bytes.length > 5 * 1024 * 1024) {
+    throw ApplicationFailure.nonRetryable('Stored image must be between 1 byte and 5 MB.', 'InvalidImageSize');
+  }
+
+  const apiKey = process.env.ANTHROPIC_API_KEY;
+  const mode = process.env.GENERATION_MODE ?? (apiKey ? 'claude' : 'deterministic');
+  if (mode !== 'claude') {
+    return { description: `Uploaded image reference: ${sourceTitle}. Visual analysis is unavailable in no-cost mode.`, model: 'deterministic-surrogate', cached: false };
+  }
+  if (!apiKey) throw ApplicationFailure.nonRetryable('ANTHROPIC_API_KEY is not configured.', 'ClaudeConfigurationError');
+  const model = process.env.ANTHROPIC_GENERATION_MODEL ?? DEFAULT_MODEL;
+  const directory = generationCacheDirectory();
+  const key = createImageAnalysisCacheKey(bytes, model);
+  const cached = await readCachedGeneration(directory, key);
+  if (cached) return { description: cached, model, cached: true };
+
+  const description = await requestClaudeImageAnalysis(apiKey, model, bytes, mediaType, sourceTitle);
+  await writeCachedGeneration(directory, key, description).catch(() => undefined);
+  return { description, model, cached: false };
 }

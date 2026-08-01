@@ -19,6 +19,15 @@ export function CanvasChat({ compact = false, notes = [], onSubmit }: Props) {
   const chooseImage = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
+    if (!["image/jpeg", "image/png", "image/gif", "image/webp"].includes(file.type)) {
+      setError("Choose a JPEG, PNG, GIF, or WebP image.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Choose an image smaller than 5 MB.");
+      return;
+    }
+    setError("");
     const reader = new FileReader();
     reader.onload = () => setImage({ name: file.name, mediaType: file.type || "image/*", dataUrl: String(reader.result) });
     reader.readAsDataURL(file);

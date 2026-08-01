@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { generateNode } from './activities.js';
+import { analyzeImage, generateNode } from './activities.js';
 
 test('keeps a no-cost deterministic mode for local fallback', async () => {
   const previousMode = process.env.GENERATION_MODE;
@@ -17,4 +17,14 @@ test('keeps a no-cost deterministic mode for local fallback', async () => {
     if (previousMode === undefined) delete process.env.GENERATION_MODE;
     else process.env.GENERATION_MODE = previousMode;
   }
+});
+
+test('reuses a description already attached to uploaded media', async () => {
+  await assert.doesNotReject(async () => {
+    const result = await analyzeImage({
+      artifact: { modality: 'image', representation: 'media', url: 'http://localhost:4000/assets/example.png', description: 'Amber jar on linen', source: 'upload' },
+      sourceTitle: 'Product reference',
+    });
+    assert.deepEqual(result, { description: 'Amber jar on linen', model: 'provided-description', cached: true });
+  });
 });

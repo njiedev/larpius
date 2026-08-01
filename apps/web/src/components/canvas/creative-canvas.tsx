@@ -10,7 +10,7 @@ import { isConnectionValid } from "@/features/canvas/connection-rules";
 import { parseWorkflowPlan } from "@/features/planner/workflow-plan";
 import { INITIAL_EDGES, INITIAL_NODES } from "@/features/canvas/seed-canvas";
 import { createWorkflowGroupLayout } from "@/features/canvas/workflow-group-layout";
-import { cancelWorkflowRun, createWorkflowRunRequest, getWorkflowRun, startWorkflowRun } from "@/features/canvas/workflow-runs";
+import { cancelWorkflowRun, createWorkflowRunRequest, getWorkflowRun, startWorkflowRun, uploadImageAsset } from "@/features/canvas/workflow-runs";
 import type { CreativeEdge, CreativeNode } from "@/features/canvas/canvas-types";
 import { CanvasShell } from "./canvas-shell";
 import { CanvasActionsContext } from "./canvas-actions";
@@ -101,12 +101,14 @@ function CanvasWorkspace() {
         const snapshot = await getWorkflowRun(runId);
         setNodes((current) => current.map((node) => {
           if (node.id === groupId) return { ...node, data: { ...node.data, status: snapshot.status === "finished" ? "finished" : snapshot.status === "failed" ? "failed" : "running" } };
+          const analysis = snapshot.assetAnalyses?.[node.id];
+          const analyzedVersions = analysis ? node.data.versions?.map((candidate) => candidate.id === node.data.activeVersionId ? { ...candidate, outputs: { ...candidate.outputs, image: candidate.outputs.image?.representation === "media" ? { ...candidate.outputs.image, description: analysis.description } : candidate.outputs.image } } : candidate) : node.data.versions;
           const nodeState = snapshot.nodes[node.id];
-          if (!nodeState) return node;
+          if (!nodeState) return analyzedVersions === node.data.versions ? node : { ...node, data: { ...node.data, versions: analyzedVersions } };
           const version = nodeState.version;
           const versions = version && !node.data.versions?.some((candidate) => candidate.id === version.id)
-            ? [...(node.data.versions ?? []), version]
-            : node.data.versions;
+            ? [...(analyzedVersions ?? []), version]
+            : analyzedVersions;
           return { ...node, data: { ...node.data, status: nodeState.status, versions, activeVersionId: version?.id ?? node.data.activeVersionId } };
         }));
         if (snapshot.status === "finished") {
@@ -137,7 +139,10 @@ function CanvasWorkspace() {
   }, [setNodes]);
 
   const planWorkflow = useCallback(async (brief: ChatBrief, signal: AbortSignal) => {
-    const response = await fetch("/api/plan", { method: "POST", signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: brief.prompt, attachment: brief.image ? { name: brief.image.name, mediaType: brief.image.mediaType } : undefined }) });
+    const [response, uploadedAsset] = await Promise.all([
+      fetch("/api/plan", { method: "POST", signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: brief.prompt, attachment: brief.image ? { name: brief.image.name, mediaType: brief.image.mediaType } : undefined }) }),
+      brief.image ? uploadImageAsset(brief.image, signal) : Promise.resolve(undefined),
+    ]);
     const result = await response.json() as WorkflowPlan | { error?: string };
     if (!response.ok) throw new Error("error" in result && result.error ? result.error : "The agent could not plan this workflow.");
     const plan = parseWorkflowPlan(result);
@@ -148,9 +153,9 @@ function CanvasWorkspace() {
     const layout = createWorkflowGroupLayout(memberCount);
     const groupNode: CreativeNode = { id: groupId, type: "group", position: { x: 320, y: 100 }, initialWidth: layout.width, initialHeight: layout.height, style: { width: layout.width, height: layout.height }, data: { nodeType: "group", role: "group", title: "Agent workflow", text: `${memberCount} object${memberCount === 1 ? "" : "s"}`, status: "idle" } };
     const plannedNodes: CreativeNode[] = plan.nodes.map((node, index) => ({ id: idByPlanId.get(node.id)!, type: node.kind, parentId: groupId, extent: "parent", position: layout.childPosition(index), initialWidth: 310, initialHeight: node.kind === "video" ? 480 : node.kind === "image" ? 430 : 360, data: { nodeType: node.kind, role: "generation", generationKind: node.kind, title: node.title, status: "idle", prompt: node.prompt, model: node.model, versions: [] } }));
-    if (brief.image && attachmentId) {
+    if (brief.image && attachmentId && uploadedAsset) {
       const versionId = `upload-${attachmentId}`;
-      plannedNodes.push({ id: attachmentId, type: "image", parentId: groupId, extent: "parent", position: layout.childPosition(plan.nodes.length), initialWidth: 310, initialHeight: 430, data: { nodeType: "image", role: "asset", generationKind: "image", title: "Product reference", status: "finished", prompt: "Use this uploaded image as visual reference.", model: "uploaded", filename: brief.image.name, mediaType: brief.image.mediaType, versions: [{ id: versionId, createdAt: new Date().toISOString(), outputs: { image: { modality: "image", representation: "media", url: brief.image.dataUrl, mimeType: brief.image.mediaType, source: "upload" } } }], activeVersionId: versionId } });
+      plannedNodes.push({ id: attachmentId, type: "image", parentId: groupId, extent: "parent", position: layout.childPosition(plan.nodes.length), initialWidth: 310, initialHeight: 430, data: { nodeType: "image", role: "asset", generationKind: "image", title: "Product reference", status: "finished", prompt: "Use this uploaded image as visual reference.", model: "uploaded", filename: brief.image.name, mediaType: uploadedAsset.mediaType, versions: [{ id: versionId, createdAt: new Date().toISOString(), outputs: { image: { modality: "image", representation: "media", url: uploadedAsset.url, mimeType: uploadedAsset.mediaType, source: "upload", assetId: uploadedAsset.id } } }], activeVersionId: versionId } });
     }
     const plannedEdges: CreativeEdge[] = plan.edges.map((edge) => {
       const source = plan.nodes.find((node) => node.id === edge.sourceNodeId)!;
