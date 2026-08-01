@@ -1,6 +1,15 @@
 import { NativeConnection, Worker } from '@temporalio/worker';
+import { config } from 'dotenv';
 import { fileURLToPath } from 'node:url';
 import * as activities from './activities.js';
+
+config({
+  path: [
+    fileURLToPath(new URL('../../../.env.local', import.meta.url)),
+    fileURLToPath(new URL('../../web/.env.local', import.meta.url)),
+  ],
+  quiet: true,
+});
 
 const address = process.env.TEMPORAL_ADDRESS ?? 'localhost:7233';
 const namespace = process.env.TEMPORAL_NAMESPACE ?? 'default';

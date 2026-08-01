@@ -8,13 +8,15 @@
     "dev": "tsx watch src/main.ts",
     "lint": "tsc --noEmit",
     "start": "node dist/main.js",
-    "test": "node --test",
+    "test": "tsx --test src/**/*.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@larpius/contracts": "workspace:*",
     "@larpius/workflows": "workspace:*",
-    "@temporalio/worker": "1.21.1"
+    "@temporalio/activity": "1.21.1",
+    "@temporalio/worker": "1.21.1",
+    "dotenv": "17.2.3"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
