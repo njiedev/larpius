@@ -34,6 +34,11 @@ export type CanvasNodeVersion = {
   id: string;
   createdAt: string;
   outputs: Partial<Record<CanvasDataType, CreativeArtifact>>;
+  generatedBy?: {
+    provider: 'anthropic' | 'deterministic' | 'upload';
+    model: string;
+    cached?: boolean;
+  };
 };
 
 export type CanvasHandle = {
@@ -111,6 +116,7 @@ export type WorkflowRunNode = {
   title: string;
   kind: GenerationKind;
   prompt: string;
+  targetModel?: string;
   runnable: boolean;
   initialOutputs?: Partial<Record<CanvasDataType, CreativeArtifact>>;
 };

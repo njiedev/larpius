@@ -169,9 +169,15 @@ importers:
       '@larpius/workflows':
         specifier: workspace:*
         version: link:../../packages/workflows
+      '@temporalio/activity':
+        specifier: 1.21.1
+        version: 1.21.1
       '@temporalio/worker':
         specifier: 1.21.1
         version: 1.21.1(tslib@2.8.1)
+      dotenv:
+        specifier: 17.2.3
+        version: 17.2.3
     devDependencies:
       '@types/node':
         specifier: ^24.0.0
@@ -2550,6 +2556,10 @@ packages:
   doctrine@2.1.0:
     resolution: {integrity: sha512-35mSku4ZXK0vfCuHEDAwt55dg2jNajHZ1odvF+8SSr82EsZY4QmXfuWso8oEd8zRhVObSN18aM0CjSdoBX7zIw==}
     engines: {node: '>=0.10.0'}
+
+  dotenv@17.2.3:
+    resolution: {integrity: sha512-JVUnt+DUIzu87TABbhPmNfVdBDt18BLOWjMUFJMSi/Qqg7NTYtabbvSNJGOJ7afbRuv9D/lngizHtP7QyLQ+9w==}
+    engines: {node: '>=12'}
 
   dunder-proto@1.0.1:
     resolution: {integrity: sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A==}
@@ -7301,6 +7311,8 @@ snapshots:
   doctrine@2.1.0:
     dependencies:
       esutils: 2.0.3
+
+  dotenv@17.2.3: {}
 
   dunder-proto@1.0.1:
     dependencies:

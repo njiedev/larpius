@@ -32,6 +32,16 @@ export class RunsService implements OnModuleDestroy {
     ) {
       throw new Error('A group with nodes and edges is required.');
     }
+    const maximumNodes = Number.parseInt(
+      process.env.MAX_MODEL_CALLS_PER_RUN ?? '8',
+      10,
+    );
+    const runnableNodes = request.nodes.filter((node) => node.runnable).length;
+    if (runnableNodes > maximumNodes) {
+      throw new Error(
+        `This run has ${runnableNodes} generated objects; the current spending limit is ${maximumNodes}.`,
+      );
+    }
     const client = await this.temporalClient();
     const runId = `creative-run-${randomUUID()}`;
     await client.workflow.start('runCreativeWorkflow', {
