@@ -84,15 +84,29 @@ export async function runCreativeWorkflow(request: WorkflowRunRequest): Promise<
     nodes: Object.fromEntries(
       request.nodes.filter((node) => node.runnable).map((node) => [node.id, { status: 'queued' as const }]),
     ),
+    evidence: {
+      engine: 'temporal',
+      workflowId: temporalWorkflowId,
+      traceSessionId: request.groupId,
+      startedAt: new Date().toISOString(),
+      currentBatch: 0,
+      totalBatches: 0,
+      batches: [],
+      runningNodeIds: [],
+    },
   };
   setHandler(workflowRunStateQuery, () => state);
 
   try {
     const batches = executionBatches(request);
+    state.evidence!.totalBatches = batches.length;
+    state.evidence!.batches = batches;
     const versions = new Map<string, CanvasNodeVersion>();
     state.status = 'running';
 
-    for (const batch of batches) {
+    for (const [batchIndex, batch] of batches.entries()) {
+      state.evidence!.currentBatch = batchIndex + 1;
+      state.evidence!.runningNodeIds = [...batch];
       const batchIds = new Set(batch);
       const pendingAnalyses = new Map<string, { artifact: CreativeMediaArtifact; sourceTitle: string }>();
       for (const edge of request.edges) {
@@ -149,7 +163,11 @@ export async function runCreativeWorkflow(request: WorkflowRunRequest): Promise<
     }
 
     state.status = 'finished';
+    state.evidence!.runningNodeIds = [];
+    state.evidence!.completedAt = new Date().toISOString();
   } catch (error) {
+    state.evidence!.runningNodeIds = [];
+    state.evidence!.completedAt = new Date().toISOString();
     if (isCancellation(error)) {
       state.status = 'cancelled';
       for (const [nodeId, nodeState] of Object.entries(state.nodes)) {

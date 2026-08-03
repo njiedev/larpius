@@ -19,6 +19,8 @@ The project is a focused vertical slice of the engineering behind an AI creative
 - **Deterministic workflow boundaries.** Temporal workflow code contains orchestration only. Model calls, asset access, caching, and telemetry stay in activities or server routes so replay remains safe.
 - **Typed multimodal context.** Text, image, video, and audio ports enforce compatibility while allowing multiple references to feed the same named input.
 - **Versioned creative iteration.** Every completed node run creates an immutable output version. The active version becomes downstream context without erasing prior work.
+- **Agentic graph revision.** Follow-up requests revise the live typed graph while stable node IDs preserve object identity and generated versions that still match the node modality.
+- **Honest model controls.** Each generation card exposes its target model while run evidence separately identifies the provider and model that actually executed.
 - **LLM observability.** Langfuse traces planner calls and Temporal activities with model usage, latency, cache and repair state, errors, and objective scores—without tracing uploaded image bytes or secrets.
 - **Cost-aware execution.** Node execution is deterministic by default. Claude-backed surrogate generation is explicit and exact responses are cached locally.
 
@@ -55,6 +57,9 @@ Planning and activity execution emit Langfuse observations at their non-determin
 3. The validated response becomes a grouped React Flow graph with editable prompts, selected models, named inputs, and typed outputs.
 4. The user runs one object or the entire group. Temporal executes runnable nodes in dependency batches and passes current upstream artifacts into each activity.
 5. Results appear as immutable versions that can be selected, rerun, and consumed by downstream objects.
+6. Follow-up chat can add, remove, reconnect, or retarget objects without replacing the workflow or discarding retained versions.
+
+Every run opens an execution-evidence inspector backed by Temporal query state. It shows the workflow ID, dependency batches, trace session, actual provider and model, cache state, activity attempt, and measured latency.
 
 The loading interface reports real operational milestones—cache lookup, planning, validation, asset storage, object creation, and edge connection—without presenting private model chain-of-thought as user-facing reasoning.
 

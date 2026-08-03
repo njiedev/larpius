@@ -39,6 +39,8 @@ export type CanvasNodeVersion = {
     provider: 'anthropic' | 'deterministic' | 'upload';
     model: string;
     cached?: boolean;
+    attempt?: number;
+    latencyMs?: number;
   };
 };
 
@@ -125,6 +127,11 @@ export type WorkflowPlanRequest = {
   };
 };
 
+export type WorkflowRevisionRequest = {
+  prompt: string;
+  currentPlan: WorkflowPlan;
+};
+
 export type WorkflowRunInput = {
   inputName: string;
   sourceNodeId: string;
@@ -168,7 +175,20 @@ export type WorkflowRunSnapshot = {
   status: RunStatus;
   nodes: Record<string, WorkflowRunNodeState>;
   assetAnalyses?: Record<string, ImageAnalysisResult>;
+  evidence?: WorkflowRunEvidence;
   error?: string;
+};
+
+export type WorkflowRunEvidence = {
+  engine: 'temporal';
+  workflowId: string;
+  traceSessionId: string;
+  startedAt: string;
+  completedAt?: string;
+  currentBatch: number;
+  totalBatches: number;
+  batches: string[][];
+  runningNodeIds: string[];
 };
 
 export type WorkflowRunStarted = {

@@ -1,6 +1,6 @@
 "use client";
 
-import type { CanvasNodeData, ClarificationRequest, WorkflowPlan } from "@larpius/contracts";
+import type { CanvasNodeData, ClarificationRequest, WorkflowPlan, WorkflowRunSnapshot } from "@larpius/contracts";
 import { addEdge, Background, BackgroundVariant, Controls, MarkerType, MiniMap, ReactFlow, ReactFlowProvider, useEdgesState, useNodesState, type Connection, type NodeTypes } from "@xyflow/react";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { getNodeOutputType } from "@/features/canvas/canvas-constants";
@@ -8,6 +8,7 @@ import { resolveNodeInputs } from "@/features/canvas/context-resolver";
 import { isConnectionValid } from "@/features/canvas/connection-rules";
 import { parseClarificationRequest } from "@/features/planner/clarification";
 import { parseWorkflowPlan } from "@/features/planner/workflow-plan";
+import { applyWorkflowRevision, currentWorkflowPlan } from "@/features/planner/workflow-revision";
 import { INITIAL_EDGES, INITIAL_NODES } from "@/features/canvas/seed-canvas";
 import { createWorkflowGroupLayout } from "@/features/canvas/workflow-group-layout";
 import { applyWorkflowRunSnapshot, cancelWorkflowRun, createNodeWorkflowRunRequest, createWorkflowRunRequest, getWorkflowRun, startWorkflowRun, uploadImageAsset } from "@/features/canvas/workflow-runs";
@@ -15,6 +16,7 @@ import type { CreativeEdge, CreativeNode } from "@/features/canvas/canvas-types"
 import { CanvasShell } from "./canvas-shell";
 import { CanvasActionsContext } from "./canvas-actions";
 import { CanvasChat, type ChatBrief } from "./canvas-chat";
+import { CanvasInspector, type RunInspection } from "./canvas-inspector";
 import { CanvasToolbar, type CanvasAddKind } from "./canvas-toolbar";
 import { DataFlowEdge } from "./edges/data-flow-edge";
 import { FileNode } from "./nodes/file-node";
@@ -37,6 +39,8 @@ function CanvasWorkspace() {
   const [chatOpen, setChatOpen] = useState(true);
   const [notes, setNotes] = useState<string[]>([]);
   const [message, setMessage] = useState("Add nodes, then drag an output into a named input");
+  const [inspector, setInspector] = useState<{ mode: "versions"; nodeId: string } | { mode: "run" }>();
+  const [latestRun, setLatestRun] = useState<RunInspection>();
   const runningGroups = useRef(new Set<string>());
   const groupRunIds = useRef(new Map<string, string>());
   const cancelledGroups = useRef(new Set<string>());
@@ -81,6 +85,11 @@ function CanvasWorkspace() {
   const updateNode = useCallback((nodeId: string, patch: Partial<CanvasNodeData>) => {
     setNodes((current) => current.map((node) => node.id === nodeId ? { ...node, data: { ...node.data, ...patch } } : node));
   }, [setNodes]);
+  const inspectVersions = useCallback((nodeId: string) => setInspector({ mode: "versions", nodeId }), []);
+  const selectVersion = useCallback((nodeId: string, versionId: string) => {
+    setNodes((current) => current.map((node) => node.id === nodeId ? { ...node, data: { ...node.data, activeVersionId: versionId } } : node));
+    setMessage("Active version changed — downstream objects will read this output");
+  }, [setNodes]);
   const runNode = useCallback(async (nodeId: string) => {
     const selectedNode = nodes.find((node) => node.id === nodeId);
     if (!selectedNode?.data.generationKind || selectedNode.data.role !== "generation" || runningNodes.current.has(nodeId)) return;
@@ -95,9 +104,13 @@ function CanvasWorkspace() {
       setMessage(`Queued ${selectedNode.data.title}`);
       const { runId } = await startWorkflowRun(request);
       nodeRunIds.current.set(nodeId, runId);
+      const queuedSnapshot: WorkflowRunSnapshot = { status: "queued", nodes: { [nodeId]: { status: "queued" } } };
+      setLatestRun({ runId, title: selectedNode.data.title, snapshot: queuedSnapshot });
+      setInspector({ mode: "run" });
 
       while (nodeRunIds.current.get(nodeId) === runId) {
         const snapshot = await getWorkflowRun(runId);
+        setLatestRun({ runId, title: selectedNode.data.title, snapshot });
         setNodes((current) => applyWorkflowRunSnapshot(current, snapshot));
         if (snapshot.status === "finished") {
           setMessage(`${selectedNode.data.title} generated a new output`);
@@ -134,9 +147,13 @@ function CanvasWorkspace() {
       setMessage(`Temporal is running ${taskIds.size} workflow objects`);
       const { runId } = await startWorkflowRun(request);
       groupRunIds.current.set(groupId, runId);
+      const queuedSnapshot: WorkflowRunSnapshot = { status: "queued", nodes: Object.fromEntries([...taskIds].map((nodeId) => [nodeId, { status: "queued" as const }])) };
+      setLatestRun({ runId, title: nodes.find((node) => node.id === groupId)?.data.title ?? "Workflow run", snapshot: queuedSnapshot });
+      setInspector({ mode: "run" });
 
       while (groupRunIds.current.get(groupId) === runId) {
         const snapshot = await getWorkflowRun(runId);
+        setLatestRun({ runId, title: nodes.find((node) => node.id === groupId)?.data.title ?? "Workflow run", snapshot });
         setNodes((current) => applyWorkflowRunSnapshot(current, snapshot, groupId));
         if (snapshot.status === "finished") {
           setMessage("Workflow finished durably through Temporal");
@@ -208,12 +225,32 @@ function CanvasWorkspace() {
     setMessage("Plan ready — review each prompt, then generate the cards in order");
   }, [setEdges, setNodes]);
 
+  const reviseWorkflow = useCallback(async (brief: ChatBrief, signal: AbortSignal, reportProgress: (label: string) => void) => {
+    const group = nodes.find((node) => node.data.role === "group");
+    if (!group) throw new Error("Create a workflow before asking for a change.");
+    reportProgress("Read the requested canvas change");
+    const currentPlan = currentWorkflowPlan(group.id, nodes, edges, notes);
+    reportProgress("Ask the agent to revise the typed graph");
+    const response = await fetch("/api/revise", { method: "POST", signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: brief.prompt, currentPlan }) });
+    const result = await response.json() as WorkflowPlan | { error?: string };
+    if (!response.ok) throw new Error("error" in result && result.error ? result.error : "The agent could not revise this workflow.");
+    reportProgress("Validate IDs, ports, and dependency order");
+    const plan = parseWorkflowPlan(result);
+    reportProgress("Apply edits without losing retained versions");
+    const revised = applyWorkflowRevision({ groupId: group.id, plan, nodes, edges, createId: createCanvasId });
+    setNodes(revised.nodes);
+    setEdges(revised.edges);
+    setNotes(plan.notes);
+    setInspector(undefined);
+    setMessage(`Agent applied ${plan.notes.length} workflow change${plan.notes.length === 1 ? "" : "s"}`);
+  }, [edges, nodes, notes, setEdges, setNodes]);
+
   const minimapColor = useMemo(() => (node: CreativeNode) => ({ file: "#d9a63b", text: "#22c7c9", image: "#f28b39", video: "#8b6de9", audio: "#ec3f92", group: "#d9d2c3" })[node.data.nodeType], []);
 
   if (!started) return <CanvasChat onSubmit={planWorkflow} />;
 
   return <CanvasShell>
-    <CanvasActionsContext.Provider value={{ inputsFor, updateNode, runNode, runGroup, cancelGroup }}>
+    <CanvasActionsContext.Provider value={{ inputsFor, updateNode, inspectVersions, runNode, runGroup, cancelGroup }}>
     <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={onConnect} onConnectStart={(_, params) => setMessage(params.handleType === "source" ? "Now drag to a compatible named input" : "Now drag to an upstream output")} onConnectEnd={() => setMessage("Drag between an output and a compatible named input")} isValidConnection={validate} connectionRadius={48} defaultViewport={{ x: 40, y: 0, zoom: 0.85 }} minZoom={0.3} maxZoom={1.8} deleteKeyCode={["Backspace", "Delete"]} proOptions={{ hideAttribution: true }}>
       <Background variant={BackgroundVariant.Dots} gap={23} size={1.25} color="#b9b1a2" />
       <Controls position="bottom-left" showInteractive={false} />
@@ -221,8 +258,9 @@ function CanvasWorkspace() {
     </ReactFlow>
     </CanvasActionsContext.Provider>
     <CanvasToolbar onAdd={addNode} />
-    <CanvasChat compact hidden={!chatOpen} notes={notes} onClose={() => setChatOpen(false)} onSubmit={planWorkflow} />
+    <CanvasChat compact hidden={!chatOpen} notes={notes} onClose={() => setChatOpen(false)} onSubmit={planWorkflow} onRevise={reviseWorkflow} />
     {!chatOpen && <button type="button" className="canvas-chat-toggle" onClick={() => setChatOpen(true)} aria-label="Open side chat"><span>✦</span> Chat</button>}
+    {inspector && <CanvasInspector mode={inspector.mode} versionNode={inspector.mode === "versions" ? nodes.find((node) => node.id === inspector.nodeId) : undefined} run={latestRun} onClose={() => setInspector(undefined)} onSelectVersion={selectVersion} />}
     <div className="canvas-note" role="status"><span>✦</span>{message}</div>
   </CanvasShell>;
 }

@@ -5,6 +5,7 @@ import type { ResolvedInput } from "@/features/canvas/context-resolver";
 type CanvasActions = {
   inputsFor: (nodeId: string) => ResolvedInput[];
   updateNode: (nodeId: string, patch: Partial<CanvasNodeData>) => void;
+  inspectVersions: (nodeId: string) => void;
   runNode: (nodeId: string) => Promise<void>;
   runGroup: (groupId: string) => Promise<void>;
   cancelGroup: (groupId: string) => Promise<void>;

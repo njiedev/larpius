@@ -1,9 +1,11 @@
 import type { CanvasNodeData } from "@larpius/contracts";
 import { Handle, Position, type NodeProps } from "@xyflow/react";
-import { INPUT_SPECS, OUTPUT_SPECS } from "@/features/canvas/canvas-constants";
+import { INPUT_SPECS, MODEL_OPTIONS, OUTPUT_SPECS } from "@/features/canvas/canvas-constants";
 import type { CreativeNode } from "@/features/canvas/canvas-types";
+import { useCanvasActions } from "../canvas-actions";
 
-export function BaseNode({ data, selected, children }: NodeProps<CreativeNode> & { children: React.ReactNode }) {
+export function BaseNode({ id, data, selected, children }: NodeProps<CreativeNode> & { children: React.ReactNode }) {
+  const actions = useCanvasActions();
   const inputs = data.generationKind ? INPUT_SPECS[data.generationKind] : [];
   const outputs = data.generationKind ? OUTPUT_SPECS[data.generationKind] : [];
   const active = data.versions?.find((version) => version.id === data.activeVersionId);
@@ -17,7 +19,14 @@ export function BaseNode({ data, selected, children }: NodeProps<CreativeNode> &
       </div>)}
       <header className="sketch-node__header">
         <h2 className="visually-hidden">{data.title}</h2>
-        <span className="sketch-node__model">{model}{modelNote}</span>
+        {data.generationKind && data.role === "generation" ? <label className="node-model nodrag" title="Target model. Execution evidence shows the provider that actually ran.">
+          <span>Target</span>
+          <select aria-label={`Target model for ${data.title}`} value={data.model ?? ""} onChange={(event) => actions?.updateNode(id, { model: event.target.value })}>
+            {!MODEL_OPTIONS[data.generationKind].some((option) => option.value === data.model) && data.model && <option value={data.model}>{data.model}</option>}
+            {MODEL_OPTIONS[data.generationKind].map((option) => <option value={option.value} key={option.value}>{option.label}</option>)}
+          </select>
+        </label> : <span className="sketch-node__model">{model}{modelNote}</span>}
+        {!!data.versions?.length && <button type="button" className="node-versions nodrag" onClick={() => actions?.inspectVersions(id)} aria-label={`Inspect ${data.versions.length} versions`}>{data.versions.length}v</button>}
       </header>
       <div className="sketch-node__body">{children}</div>
       {outputs.map((output, index) => <div className={`node-output port--${output.dataType}`} style={{ top: outputs.length === 1 ? "50%" : 120 + index * 48 }} key={output.id}>

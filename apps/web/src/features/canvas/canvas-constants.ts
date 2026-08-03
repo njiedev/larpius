@@ -4,6 +4,29 @@ export const NODE_TYPE_LABELS: Record<CanvasNodeType, string> = {
   file: "File", text: "Text", image: "Image", video: "Video", audio: "Audio", group: "Group",
 };
 
+export const MODEL_OPTIONS: Record<GenerationKind, { value: string; label: string }[]> = {
+  text: [
+    { value: "claude-sonnet-5", label: "Claude Sonnet 5" },
+    { value: "claude-haiku-4-5", label: "Claude Haiku 4.5" },
+    { value: "deterministic-surrogate", label: "Deterministic" },
+  ],
+  image: [
+    { value: "flux-1.1-pro", label: "FLUX 1.1 Pro" },
+    { value: "imagen-4", label: "Imagen 4" },
+    { value: "seedream-4", label: "Seedream 4" },
+  ],
+  video: [
+    { value: "veo-3", label: "Veo 3" },
+    { value: "kling-2.1", label: "Kling 2.1" },
+    { value: "runway-gen-4", label: "Runway Gen-4" },
+  ],
+  audio: [
+    { value: "elevenlabs-v3", label: "ElevenLabs v3" },
+    { value: "stable-audio", label: "Stable Audio" },
+    { value: "suno", label: "Suno" },
+  ],
+};
+
 export type PortSpec = { id: string; label: string; dataType: CanvasDataType };
 
 export const INPUT_SPECS: Record<GenerationKind, PortSpec[]> = {

@@ -15,11 +15,12 @@ type Props = {
   notes?: string[];
   onClose?: () => void;
   onSubmit: (brief: ChatBrief, signal: AbortSignal, reportProgress: (label: string) => void) => Promise<ClarificationRequest | void>;
+  onRevise?: (brief: ChatBrief, signal: AbortSignal, reportProgress: (label: string) => void) => Promise<void>;
 };
 
 type PlanningStep = { label: string; status: "complete" | "active" | "failed" | "cancelled" };
 
-export function CanvasChat({ compact = false, hidden = false, notes = [], onClose, onSubmit }: Props) {
+export function CanvasChat({ compact = false, hidden = false, notes = [], onClose, onSubmit, onRevise }: Props) {
   const [prompt, setPrompt] = useState("");
   const [image, setImage] = useState<ChatBrief["image"]>();
   const [pending, setPending] = useState<AbortController>();
@@ -58,7 +59,7 @@ export function CanvasChat({ compact = false, hidden = false, notes = [], onClos
       return [...current.map((step) => step.status === "active" ? { ...step, status: "complete" as const } : step), { label, status: "active" }];
     });
     try {
-      const result = await onSubmit(brief, controller.signal, reportProgress);
+      const result = compact && onRevise ? await onRevise(brief, controller.signal, reportProgress) : await onSubmit(brief, controller.signal, reportProgress);
       setPlanningSteps((current) => current.map((step) => step.status === "active" ? { ...step, status: "complete" } : step));
       if (result) {
         setClarification(result);
@@ -141,8 +142,8 @@ export function CanvasChat({ compact = false, hidden = false, notes = [], onClos
     </div> : <form onSubmit={submit}>
       <textarea value={prompt} disabled={!!pending} onChange={(event) => setPrompt(event.target.value)} placeholder={compact ? "Ask for a change…" : "Create a warm editorial launch image for my product…"} aria-label="Creative request" />
       <div>
-        <label><input type="file" accept="image/*" onChange={chooseImage} /><span>{image ? image.name : "＋ Add image"}</span></label>
-        {pending ? <button type="button" onClick={() => pending.abort()}>Cancel</button> : <button type="submit" disabled={!prompt.trim()}>Plan workflow <b>→</b></button>}
+        {!compact && <label><input type="file" accept="image/*" onChange={chooseImage} /><span>{image ? image.name : "＋ Add image"}</span></label>}
+        {pending ? <button type="button" onClick={() => pending.abort()}>Cancel</button> : <button type="submit" disabled={!prompt.trim()}>{compact ? "Apply change" : "Plan workflow"} <b>→</b></button>}
       </div>
     </form>}
   </section>;

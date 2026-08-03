@@ -1,4 +1,4 @@
-import { ApplicationFailure } from '@temporalio/activity';
+import { ApplicationFailure, activityInfo } from '@temporalio/activity';
 import { propagateAttributes, startActiveObservation } from '@langfuse/tracing';
 import type {
   CanvasNodeVersion,
@@ -74,6 +74,24 @@ function versionFor(
   };
 }
 
+function withExecutionEvidence(
+  version: CanvasNodeVersion,
+  startedAt: number,
+): CanvasNodeVersion {
+  let attempt = 1;
+  try {
+    attempt = activityInfo().attempt;
+  } catch {
+    // Direct unit tests execute activities without a Temporal activity context.
+  }
+  return {
+    ...version,
+    generatedBy: version.generatedBy
+      ? { ...version.generatedBy, attempt, latencyMs: Date.now() - startedAt }
+      : undefined,
+  };
+}
+
 function deterministicValue(
   node: WorkflowRunNode,
   inputs: WorkflowRunInput[],
@@ -102,6 +120,7 @@ export async function generateNode(args: {
   temporalWorkflowId?: string;
 }): Promise<CanvasNodeVersion> {
   const { node, inputs, createdAt } = args;
+  const startedAt = Date.now();
   return startActiveObservation(
     'execute-creative-node',
     async (agent) =>
@@ -148,7 +167,7 @@ export async function generateNode(args: {
               1,
               'Deterministic node produced a non-empty surrogate artifact.',
             );
-            return version;
+            return withExecutionEvidence(version, startedAt);
           }
           if (!apiKey)
             throw ApplicationFailure.nonRetryable(
@@ -171,7 +190,7 @@ export async function generateNode(args: {
               1,
               'Cached Claude artifact was non-empty.',
             );
-            return version;
+            return withExecutionEvidence(version, startedAt);
           }
 
           const value = await requestClaudeGeneration(
@@ -193,7 +212,7 @@ export async function generateNode(args: {
             value.trim() ? 1 : 0,
             'Checks whether the generated surrogate artifact is non-empty.',
           );
-          return version;
+          return withExecutionEvidence(version, startedAt);
         },
       ),
     { asType: 'agent' },
