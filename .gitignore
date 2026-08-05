@@ -14,3 +14,5 @@ coverage/
 
 # Local agent project notes
 .agents/project/
+AGENTS.md
+CLAUDE.md
