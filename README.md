@@ -4,22 +4,22 @@
   <img width="760" alt="Larpius" src="./larpis%20logo.jpg" />
 </p>
 
-Larpius turns a natural-language creative brief into a visible, editable, durably executable graph of multimodal work.
+Larpius turns a natural-language creative brief into an editable React Flow graph executed by Temporal.
 
 **Stack:** TypeScript · Next.js · React Flow · NestJS · Temporal · Langfuse · OpenTelemetry · PostgreSQL · pnpm · Turborepo
 **Scaffolded:** Yjs collaborative state · MikroORM persistence
 
-An agent plans typed media objects, you inspect and edit the plan, Temporal executes the graph in dependency order, immutable versions carry outputs downstream, and Langfuse makes planning and execution observable.
+Claude plans typed media nodes from a brief, you edit the graph on the canvas, Temporal executes nodes in dependency order, each run produces an immutable version that feeds downstream inputs, and Langfuse traces both planning and execution.
 
-## What it demonstrates
+## Architecture highlights
 
-- **Agent planning as product state.** Claude returns structured tool output, validated and compiled into editable canvas objects and typed edges — not prose that disappears into a chat log.
-- **Durable graph execution.** NestJS starts Temporal workflows. Independent roots run together, dependents wait, and runs support retry, timeout, cancellation, and queryable status.
-- **Replay-safe boundaries.** Workflow code holds orchestration only. Model calls, asset access, caching, and telemetry stay in activities and server routes.
-- **Typed multimodal context.** Text, image, video, and audio ports enforce compatibility while letting several references feed one named input.
-- **Versioned iteration.** Every completed run creates an immutable version. The active version becomes downstream context without erasing prior work.
-- **LLM observability.** Langfuse traces planning and activities with model usage, latency, cache and repair state, errors, and scores — excluding uploaded image bytes and secrets.
-- **Cost-aware execution.** Nodes run deterministically by default. Claude-backed generation is opt-in, and exact responses are cached locally.
+- **Structured planning:** Claude returns validated tool output compiled into editable React Flow nodes and typed edges.
+- **Durable graph execution:** NestJS triggers Temporal workflows where independent root nodes run in parallel and dependents wait on upstream results, with retry, timeout, cancellation, and queryable status.
+- **Replay-safe boundaries:** Workflow code handles orchestration only; model calls, asset access, caching, and telemetry stay inside worker activities and server routes.
+- **Typed multimodal ports:** Text, image, video, and audio ports validate connections while allowing multiple references into a single named input.
+- **Versioned outputs:** Every completed run writes an immutable version; the active version feeds downstream nodes while preserving prior runs.
+- **Observability:** Langfuse traces planning and worker activities (model usage, latency, cache/repair state, errors, and scores) without exporting uploaded image bytes or secrets.
+- **Deterministic default mode:** Nodes run deterministically by default so the execution path can be tested without model spend; Claude generation is opt-in and exact responses are cached locally.
 
 ## Flow
 
@@ -40,12 +40,12 @@ NestJS run API ──► Temporal workflow ──► worker activities
 ```
 
 1. Submit a creative request, optionally with a product image.
-2. The planner asks up to three clarification questions, and only when the answer would change the graph.
-3. The validated response becomes a grouped React Flow graph with editable prompts, models, named inputs, and typed outputs.
-4. Run a single object or the whole group. Temporal executes runnable nodes in dependency batches.
-5. Results arrive as immutable versions you can select, rerun, and feed downstream.
+2. The planner asks up to three clarification questions if the answers would change the graph.
+3. The validated response renders as a grouped React Flow graph with editable prompts, models, named inputs, and typed outputs.
+4. Run a single node or the whole group; Temporal executes runnable nodes in dependency batches.
+5. Results land as immutable versions you can select, rerun, and feed downstream.
 
-Loading states report real milestones — cache lookup, planning, validation, asset storage, object creation, edge connection — rather than dressing up model chain-of-thought as reasoning.
+Loading states report pipeline milestones (cache lookup, planning, validation, asset storage, object creation, edge connection) instead of raw chain-of-thought.
 
 ## Layout
 
@@ -86,9 +86,9 @@ pnpm dev
 
 Open [localhost:3000](http://localhost:3000). `Ctrl+C` stops the apps; `pnpm dev:services:down` stops the infrastructure.
 
-**Generation modes.** `deterministic` (the default) exercises the full Temporal, context-propagation, versioning, and tracing path at no model cost. `claude` enables text-surrogate generation and uploaded-image analysis. Real image, video, and audio providers are not enabled — those nodes return clearly labeled production briefs rather than fabricated media.
+**Generation modes:** `deterministic` (default) exercises Temporal, context propagation, versioning, and tracing with no model calls. `claude` enables text generation and uploaded-image analysis. Image, video, and audio providers are not wired up yet; those nodes return labeled production briefs.
 
-**Langfuse.** Optional and fail-open. Add a project's keys to `apps/web/.env.local`; the worker reads the same file. Without both keys, Larpius exports nothing and continues normally.
+**Langfuse:** Optional and fail-open. Add keys to `apps/web/.env.local` (the worker reads the same file). Without both keys, tracing is skipped and execution continues normally.
 
 ```dotenv
 LANGFUSE_TRACING_ENABLED=true
@@ -98,9 +98,9 @@ LANGFUSE_BASE_URL=https://cloud.langfuse.com
 LANGFUSE_TRACING_ENVIRONMENT=local-demo
 ```
 
-## Scope
+## Current scope
 
-The local brief-to-version loop is complete and verified. Canvas state is browser-local for now: the Yjs service and MikroORM package exist but are not yet wired to collaborative or persistent state. Semantic asset retrieval and real media providers are outside the current slice.
+The local brief-to-version loop is working and tested. Canvas state is browser-local for now: the Yjs service and MikroORM package are scaffolded but not yet wired to live collaboration or persistence. Semantic asset retrieval and real media providers are not implemented yet.
 
 ## Verification
 
@@ -113,7 +113,7 @@ pnpm test
 
 Tests cover run routes, asset storage, typed artifact serialization, connection rules, context resolution, run serialization, dependency batching, deterministic generation, cache keys, clarification normalization and repair, planner caching, and workflow-plan validation.
 
-Do not run `pnpm build` while `pnpm dev` is active — both write to `.next`.
+Do not run `pnpm build` while `pnpm dev` is running, since both write to `.next`.
 
 ## Bugs & feedback
 
